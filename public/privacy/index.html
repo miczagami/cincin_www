@@ -35,20 +35,26 @@
    7. Deletion: the wording on deletion and de-identification, given Australia has no
       general right to erasure today; what records may lawfully be kept, and how long.
    8. Children's Online Privacy Code: does the public marketing site need anything?
-   9. New Zealand: the site says the beta runs in AU and NZ. Does this policy need
-      NZ Privacy Act 2020 content (IPP 3A indirect collection, IPP 12)?
+   9. New Zealand: the beta is Australia only, and New Zealand is next. Will this policy
+      need NZ Privacy Act 2020 content (IPP 3A indirect collection, IPP 12) then?
   10. Notice period for changes to this policy, and whether continued use is
       acceptance or fresh consent is needed for material changes.
   11. Confirm the OAIC contact details before publishing.
 
   WHERE THE CODE DIFFERS FROM WHAT THIS POLICY PROMISES (fix before publishing)
-   - Account deletion is a soft delete only (users.deletedAt). No job hard-deletes or
-     de-identifies, and nothing is passed to Onfido, Stripe, SendGrid or Firebase.
-     The app's delete dialog already says "permanently deletes ... all associated data".
-   - Deleting an account does not cancel a Stripe subscription.
-   - No marketing-consent field, no stored Terms/Privacy version or timestamp, no
-     unsubscribe link in emails (#28). Notification emails have SendGrid open and click
-     tracking on.
+   - Built (backend #38, #39, #40, merged 2026-12-03):
+       deleting an account cancels the Stripe subscription straight away;
+       30 days later a daily job deletes or de-identifies the account and deletes
+       the Stripe customer and Onfido applicant; push tokens are deleted;
+       consent records store the Terms/Privacy version, time and marketing opt-in.
+   - Being built: the player leaves their clubs at deletion; support can restore an
+     account within the 30 days.
+   - SendGrid suppression lists (unsubscribes, bounces, spam reports) are kept after
+     deletion, so a deleted player is never emailed again. Disclosed in section 13.
+   - No unsubscribe link in emails yet, and notification emails have SendGrid open
+     and click tracking on (backend #41).
+   - Marketing consent is recorded, but the sign-up step that asks for it is not built
+     yet (frontend #73).
    - The backend requests only an Onfido "document" report: no selfie or face match
      today. Failed checks are not stored and there is no manual-review path (#9, #32).
    - Onfido receives a first and last name built from the display name, plus the email.
@@ -670,13 +676,14 @@
             <table>
               <thead><tr><th>Information</th><th>How long</th></tr></thead>
               <tbody>
-                <tr><td>Your account, profile, games and Palate Profile</td><td>While your account is open. After you delete your account, it is deleted or de-identified within <span class="ph">[N DAYS]</span>.</td></tr>
+                <tr><td>Your account, profile, games and Palate Profile</td><td>While your account is open. 30 days after you delete your account, it is deleted or de-identified (within a day of that).</td></tr>
                 <tr><td>Your age-check result and date of birth</td><td>While your account is open</td></tr>
                 <tr><td>ID images <span class="ph">[AND SELFIE OR VIDEO]</span> at Onfido</td><td><span class="ph">[ONFIDO RETENTION PERIOD]</span></td></tr>
                 <tr><td>Bottle label photos</td><td>Not stored by us. Anthropic doesn't keep them by default, but may keep inputs flagged for safety review for up to 2 years under its terms.</td></tr>
                 <tr><td>Payment, subscription and tax records</td><td><span class="ph">[5 YEARS]</span>, as Australian tax law requires, even after you delete your account <span class="lc">[LEGAL CHECK]</span></td></tr>
                 <tr><td>Error reports at Sentry</td><td><span class="ph">[SENTRY RETENTION PERIOD]</span></td></tr>
                 <tr><td>Email delivery records at SendGrid</td><td><span class="ph">[SENDGRID RETENTION PERIOD]</span></td></tr>
+                <tr><td>Your email address on SendGrid's suppression lists, if you unsubscribed, an email to you bounced, or you marked one as spam</td><td>Kept after you delete your account, so that we never email you again</td></tr>
                 <tr><td>Guest players' names and guesses</td><td>As part of the host's game, while the host's account is open <span class="ph">[CONFIRM]</span></td></tr>
                 <tr><td>Notifications</td><td><span class="ph">[N DAYS]</span></td></tr>
                 <tr><td><span class="ph">[IF HOSTED:]</span> Shared share cards</td><td>365 days</td></tr>
@@ -692,7 +699,7 @@
             <li><strong>Download your data:</strong> in the app, Settings &rarr; Data &amp; Privacy lets you export your profile, games, guesses, scans, Palate stats and club memberships as files.</li>
             <li><strong>Correct it:</strong> edit your profile in the app. To correct something you can't edit, such as your verified date of birth, contact us.</li>
             <li><strong>Anonymise your game history:</strong> Settings &rarr; Data &amp; Privacy replaces your name, email, photo, bio and location with anonymous values while keeping your game results. <span class="ph">[CONFIRM WHAT THIS IS FOR AND WHETHER IT STAYS]</span></li>
-            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Within <span class="ph">[N DAYS]</span> we delete or de-identify your information, and ask our providers to delete theirs (Onfido, SendGrid, Firebase) <span class="ph">[PER-PROVIDER STEPS, cincin_frontend#32]</span>. We keep what the law requires, such as payment records (section 13). Games you played with others stay in their history under an anonymous name. Cancel any Pro subscription first <span class="ph">[OR: DELETION CANCELS IT, ONCE BUILT]</span>.</li>
+            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Deleting your account cancels any Pro subscription straight away, and you leave your Cellar Clubs. For 30 days you can ask us to restore your account; a restored account doesn't get its subscription or club memberships back. After 30 days we delete or de-identify your information, and ask Onfido and Stripe to delete theirs. We keep what the law requires, such as payment records, and your email address on SendGrid's suppression lists if it's there (section 13). Games you played with others stay in their history under an anonymous name.</li>
             <li><strong>Ask us</strong> for access, correction or deletion by emailing <span class="ph">[privacy@playcincin.com OR hello@playcincin.com]</span>. We may need to confirm your identity. We reply within 30 days and don't charge for requests. If we refuse, we will tell you why and how to complain.</li>
           </ul>
           <p>
@@ -725,7 +732,7 @@
           </p>
           <p>
             <span class="lc">[LEGAL CHECK]</span>
-            <span class="lcq">Children's Online Privacy Code (registered by 10 December 2026): any obligations for the public marketing site. The site advertises a beta in Australia and New Zealand: is NZ Privacy Act 2020 content needed?</span>
+            <span class="lcq">Children's Online Privacy Code (registered by 10 December 2026): any obligations for the public marketing site. The beta is Australia only; is NZ Privacy Act 2020 content needed when New Zealand launches?</span>
           </p>
         </section>
 

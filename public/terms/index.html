@@ -42,14 +42,11 @@
   13. GST: which entity sells, ABN on tax invoices, registration from launch (#31).
 
   WHERE THE CODE DIFFERS FROM WHAT THESE TERMS DESCRIBE (fix before publishing)
-   - Deleting an account does not cancel the Stripe subscription; billing would continue.
    - No trial-ending or renewal reminder emails exist; no price-change notice flow.
    - No host "everyone is 18+" attestation exists yet (#29).
    - No score-dispute or age-check review route exists.
    - Pricing (A$12.99 monthly, A$119.88 yearly), the 7-day trial and the free-tier limits
      are taken from the code and site; #31 has not confirmed them.
-   - The site's pricing card lists "Ad-free experience" as a Pro feature, but the app
-     shows no ads. Either drop the claim or disclose ads in both documents.
 
   Before publishing: replace placeholders, remove the draft banner, remove the
   noindex meta tag, set version 1.0 and the effective date in BOTH the meta tags
@@ -592,7 +589,8 @@
           <h3>You</h3>
           <p>
             You can delete your account at any time in Settings &rarr; Delete account.
-            <span class="ph">[CONFIRM, ONCE BUILT: DELETING YOUR ACCOUNT CANCELS ANY PRO SUBSCRIPTION]</span>
+            Deleting your account cancels any Pro subscription straight away, and Pro ends then.
+            <span class="ph">[REFUND FOR THE UNUSED PART OF THE PERIOD: LEGAL CHECK, SEE SECTION 7]</span>
             Until then, cancel your Pro subscription first. What happens to your data is in our
             <a href="/privacy#your-rights">Privacy Policy</a>.
           </p>
