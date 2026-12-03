@@ -311,14 +311,13 @@
           <ul>
             <li>Your email address, a display name, and a password (we store only a secure hash of it, never the password itself).</li>
             <li>Anything you add to your profile: a profile photo, a short bio, a location, and the kinds of drinks you like.</li>
-            <li>If you sign in with Google or Apple <span class="ph">[IF SOCIAL SIGN-IN SHIPS, cincin_frontend#23]</span>: the account identifier and email address that provider gives us.</li>
+            <li>If you sign in with Google or Apple: the account identifier and email address that provider gives us.</li>
             <li>Your settings and choices: notification preferences, your data-sharing choice, and the version of these terms and this policy you accepted, with the date <span class="ph">[ONCE BUILT, cincin_frontend#28]</span>.</li>
           </ul>
 
           <h3>Your age check</h3>
           <p>
-            See <a href="#age-verification">section 5</a>. In short: Onfido collects images of your ID document
-            <span class="ph">[IF THE ONFIDO WORKFLOW INCLUDES A FACE MATCH: and a selfie photo or short video]</span>.
+            See <a href="#age-verification">section 5</a>. In short: Onfido collects images of your ID document.
             We give Onfido your email address and a name taken from your display name. We receive and keep the
             result, the date of birth on your document, the date you were verified, the region the check was for,
             and Onfido's reference for your check.
@@ -378,7 +377,7 @@
 
           <h3>Technical information</h3>
           <ul>
-            <li>Our servers see your IP address when you connect. We use it to protect the service, for example to limit repeated login attempts. <span class="ph">[CONFIRM: WHETHER HOSTING LOGS RETAIN IP ADDRESSES, AND FOR HOW LONG]</span></li>
+            <li>Our servers see your IP address when you connect. We use it to protect the service, for example to limit repeated login attempts. When you accept these terms or change a consent choice, we record your IP address and browser with that record, until your account is deleted. <span class="ph">[CONFIRM: WHETHER HOSTING LOGS RETAIN IP ADDRESSES, AND FOR HOW LONG]</span></li>
             <li>When the app or our servers hit an error, we send an error report to Sentry. It carries a random account identifier, your browser and operating system, the page, and technical details of the error. We remove email addresses, names, IP addresses, cookies, request contents and other personal details before it is sent.</li>
           </ul>
 
@@ -446,16 +445,15 @@
           <h3>What happens</h3>
           <ol>
             <li>We explain the check and ask for your consent. You start it yourself, and it is never pre-ticked.</li>
-            <li>Onfido's software, running inside our app, captures your ID document
-              <span class="ph">[IF THE WORKFLOW INCLUDES A FACE MATCH: and a selfie photo or short video, which it compares with the photo on your ID]</span>.</li>
+            <li>Onfido's software, running inside our app, captures your ID document.</li>
             <li>Onfido checks the document and reads its details, including your date of birth, and tells us the result.</li>
             <li>We work out your age from the date of birth on your document and confirm you are 18 or over (section 6).</li>
           </ol>
           <h3>Sensitive information</h3>
           <p>
-            <span class="ph">[IF A FACE MATCH IS USED:]</span> A selfie or face scan used to verify your identity is
-            biometric information, which the Privacy Act treats as <strong>sensitive information</strong>. We collect it,
-            or have Onfido collect it, only with your express consent, and only to verify your age.
+            The check doesn't use a selfie or face scan, so neither we nor Onfido collect biometric information,
+            which the Privacy Act treats as <strong>sensitive information</strong>. If we ever add a face match, we
+            will ask for your express consent first, and use it only to verify your age.
             <span class="lc">[LEGAL CHECK]</span>
             <span class="lcq">Whether CinCin or Onfido is the collector of the biometric information (the SDK runs in our app); consent wording for the pre-check screen (cincin_frontend#28); whether ID document images are themselves sensitive information.</span>
           </p>
@@ -490,8 +488,8 @@
           <h3>6.1 Your age check: whether you can play</h3>
           <ul>
             <li><strong>What is decided:</strong> whether your account is age-verified. Until it is, you can't play games, scan bottles, view the bottle library or join Cellar Clubs.</li>
-            <li><strong>How:</strong> Onfido's software analyses your ID document <span class="ph">[AND FACE MATCH, IF USED]</span> and returns a result. Our system then verifies you automatically only if Onfido's result is clear, a date of birth was read from your document, and that date shows you are 18 or over. If any of these fails, you are not verified.</li>
-            <li><strong>Information used:</strong> your ID document images and the details read from them, including your date of birth <span class="ph">[AND YOUR SELFIE OR VIDEO, IF USED]</span>, the name and email address we give Onfido, and the region of the check.</li>
+            <li><strong>How:</strong> Onfido's software analyses your ID document and returns a result. Our system then verifies you automatically only if Onfido's result is clear, a date of birth was read from your document, and that date shows you are 18 or over. If any of these fails, you are not verified.</li>
+            <li><strong>Information used:</strong> your ID document images and the details read from them, including your date of birth, the name and email address we give Onfido, and the region of the check.</li>
             <li><strong>Human review:</strong> if your check fails or needs review, you can ask a person to look at it: <span class="ph">[REVIEW PROCESS, CONTACT AND TIMEFRAME, cincin_frontend#9 AND #32]</span>. <span class="lc">[LEGAL CHECK]</span> <span class="lcq">Whether a manual-review path is legally required; none exists in the product yet.</span></li>
           </ul>
 
@@ -523,7 +521,7 @@
               <thead><tr><th>Provider</th><th>What it does</th><th>What it receives</th><th>Where</th></tr></thead>
               <tbody>
                 <tr><td>Sevalla</td><td>Hosts our servers, database, app and website</td><td>Everything we store</td><td>Australia (Sydney) for our servers and database. The app and website files are delivered through Cloudflare's worldwide network.</td></tr>
-                <tr><td>Onfido (Entrust)</td><td>Age verification</td><td>ID document images <span class="ph">[AND SELFIE OR VIDEO, IF USED]</span>, name, email</td><td>European Union <span class="ph">[CONFIRM COUNTRIES FOR ONFIDO'S EU REGION]</span></td></tr>
+                <tr><td>Onfido (Entrust)</td><td>Age verification</td><td>ID document images, name, email</td><td>European Union <span class="ph">[CONFIRM COUNTRIES FOR ONFIDO'S EU REGION]</span></td></tr>
                 <tr><td>Anthropic</td><td>AI: identifies scanned bottles, assesses guesses, writes tasting notes for bottles that lack them</td><td>Label photos, guess text, bottle details</td><td>United States</td></tr>
                 <tr><td>Stripe</td><td>Payments and subscriptions</td><td>Name, email, card and billing details, subscription</td><td>United States <span class="ph">[AND AUSTRALIA? CONFIRM]</span></td></tr>
                 <tr><td>Twilio SendGrid</td><td>Sends our emails</td><td>Email address, email content, opens and clicks</td><td>United States</td></tr>
@@ -531,7 +529,6 @@
                 <tr><td>Sentry</td><td>Error reports</td><td>Random account identifier, browser and system, error details</td><td>Germany (EU). Sentry's account settings and job check-ins, which carry no player data, stay in the United States.</td></tr>
                 <tr><td>Google Fonts</td><td>Serves the font our site and app use</td><td>Your IP address and browser details, when a page loads the font</td><td>United States <span class="lc">[LEGAL CHECK]</span> <span class="lcq">or self-host the font and drop this row</span></td></tr>
                 <tr><td><span class="ph">[MAIL PROVIDER FOR hello@playcincin.com, cincin_frontend#32]</span></td><td>Our support mailbox</td><td>Your messages</td><td><span class="ph">[COUNTRY]</span></td></tr>
-                <tr><td><span class="ph">[ONLY IF HOSTED SHARE CARDS SHIP:]</span> Cloudflare R2</td><td>Stores share cards you choose to share by link</td><td>Your share card (display name and scores)</td><td>Oceania preferred, not guaranteed</td></tr>
               </tbody>
             </table>
           </div>
@@ -551,7 +548,7 @@
           <p>
             Sponsors of featured tastings don't receive your personal information; they may receive totals, such as how
             many times their tasting was played. When you follow a link to a retailer, you leave CinCin and the
-            retailer's own privacy policy applies. <span class="ph">[CONFIRM WHETHER AFFILIATE LINKS CARRY ANY IDENTIFIER FOR CINCIN OR THE PLAYER]</span>
+            retailer's own privacy policy applies. The link doesn't tell the retailer who you are.
           </p>
 
           <h3>Anonymised data for industry insights (opt-in)</h3>
@@ -639,7 +636,7 @@
               <thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
               <tbody>
                 <tr><td>Sign-in tokens (session storage)</td><td>Keep you signed in in that tab</td><td>Until you close the tab or log out</td></tr>
-                <tr><td>Offline data (IndexedDB): recent bottles, games waiting to sync, a copy of your profile, Palate Profile and game history</td><td>Play and view your profile offline</td><td>Until replaced, synced, or the app's data is cleared <span class="ph">[CONFIRM WHETHER THIS IS CLEARED AT LOG-OUT]</span></td></tr>
+                <tr><td>Offline data (IndexedDB): recent bottles, games waiting to sync, a copy of your profile, Palate Profile and game history</td><td>Play and view your profile offline</td><td>Until replaced, synced, or the app's data is cleared</td></tr>
                 <tr><td>Cached app responses (service worker caches)</td><td>Speed and offline use</td><td>Your personal responses are cleared when you log out</td></tr>
                 <tr><td>Install prompt state (local storage)</td><td>Remember whether to suggest installing the app</td><td>Until cleared</td></tr>
                 <tr><td>Onfido's analytics cookie, <code>onfido-web-sdk-analytics</code></td><td>Set by Onfido's software during the age check</td><td>30 days <span class="ph">[CONFIRM: WE INTEND TO SWITCH THIS COOKIE OFF]</span></td></tr>
@@ -678,15 +675,14 @@
               <tbody>
                 <tr><td>Your account, profile, games and Palate Profile</td><td>While your account is open. 30 days after you delete your account, it is deleted or de-identified (within a day of that).</td></tr>
                 <tr><td>Your age-check result and date of birth</td><td>While your account is open</td></tr>
-                <tr><td>ID images <span class="ph">[AND SELFIE OR VIDEO]</span> at Onfido</td><td><span class="ph">[ONFIDO RETENTION PERIOD]</span></td></tr>
+                <tr><td>ID images at Onfido</td><td><span class="ph">[ONFIDO RETENTION PERIOD]</span></td></tr>
                 <tr><td>Bottle label photos</td><td>Not stored by us. Anthropic doesn't keep them by default, but may keep inputs flagged for safety review for up to 2 years under its terms.</td></tr>
                 <tr><td>Payment, subscription and tax records</td><td><span class="ph">[5 YEARS]</span>, as Australian tax law requires, even after you delete your account <span class="lc">[LEGAL CHECK]</span></td></tr>
                 <tr><td>Error reports at Sentry</td><td><span class="ph">[SENTRY RETENTION PERIOD]</span></td></tr>
                 <tr><td>Email delivery records at SendGrid</td><td><span class="ph">[SENDGRID RETENTION PERIOD]</span></td></tr>
                 <tr><td>Your email address on SendGrid's suppression lists, if you unsubscribed, an email to you bounced, or you marked one as spam</td><td>Kept after you delete your account, so that we never email you again</td></tr>
-                <tr><td>Guest players' names and guesses</td><td>As part of the host's game, while the host's account is open <span class="ph">[CONFIRM]</span></td></tr>
-                <tr><td>Notifications</td><td><span class="ph">[N DAYS]</span></td></tr>
-                <tr><td><span class="ph">[IF HOSTED:]</span> Shared share cards</td><td>365 days</td></tr>
+                <tr><td>Guest players' names and guesses</td><td>As part of the host's game, until the host removes them from the lobby or the game is deleted</td></tr>
+                <tr><td>Notifications</td><td>While your account is open</td></tr>
               </tbody>
             </table>
           </div>
@@ -699,7 +695,7 @@
             <li><strong>Download your data:</strong> in the app, Settings &rarr; Data &amp; Privacy lets you export your profile, games, guesses, scans, Palate stats and club memberships as files.</li>
             <li><strong>Correct it:</strong> edit your profile in the app. To correct something you can't edit, such as your verified date of birth, contact us.</li>
             <li><strong>Anonymise your game history:</strong> Settings &rarr; Data &amp; Privacy replaces your name, email, photo, bio and location with anonymous values while keeping your game results. <span class="ph">[CONFIRM WHAT THIS IS FOR AND WHETHER IT STAYS]</span></li>
-            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Deleting your account cancels any Pro subscription straight away, and you leave your Cellar Clubs. For 30 days you can ask us to restore your account; a restored account doesn't get its subscription or club memberships back. After 30 days we delete or de-identify your information, and ask Onfido and Stripe to delete theirs. We keep what the law requires, such as payment records, and your email address on SendGrid's suppression lists if it's there (section 13). Games you played with others stay in their history under an anonymous name.</li>
+            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Deleting your account cancels any Pro subscription straight away, and you leave your Cellar Clubs. A club you run passes to its longest-standing member, or is archived if no one else is in it. For 30 days you can ask us to restore your account; a restored account doesn't get its subscription or club memberships back. After 30 days we delete or de-identify your information, and ask Onfido and Stripe to delete theirs. We keep what the law requires, such as payment records, and your email address on SendGrid's suppression lists if it's there (section 13). Games you played with others stay in their history under an anonymous name.</li>
             <li><strong>Ask us</strong> for access, correction or deletion by emailing <span class="ph">[privacy@playcincin.com OR hello@playcincin.com]</span>. We may need to confirm your identity. We reply within 30 days and don't charge for requests. If we refuse, we will tell you why and how to complain.</li>
           </ul>
           <p>
@@ -728,7 +724,7 @@
           <p>
             CinCin is for people aged 18 and over. It isn't designed for or directed at anyone younger. If we learn that
             someone under 18 has an account, we will close it and delete their information. Hosts must only add guest
-            players who are 18 or over <span class="ph">[HOST CONFIRMATION, cincin_frontend#29]</span>.
+            players who are 18 or over.
           </p>
           <p>
             <span class="lc">[LEGAL CHECK]</span>
