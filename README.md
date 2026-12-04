@@ -39,7 +39,7 @@ Before merging the move into `public/`:
 1. Disconnect the `cincin_www` Vercel project from Git (Vercel → Project → Settings → Git → Disconnect). Otherwise the merge redeploys Vercel, which may still publish the repo root and would then 404.
 2. Whenever you create or update the Sevalla static site, use the settings above. A blank publish directory publishes the repo root, private files included.
 
-`playcincin.com` now points to Sevalla, so merges to `main` go live there. The Vercel project stays until the runbook's step 10, as the way back (runbook step 8). Before then, check that `www.playcincin.com` also reaches Sevalla and redirects (runbook step 7, apex/www checks).
+`playcincin.com` now points to Sevalla, so merges to `main` go live there. The Vercel project stays until the runbook's step 10, as the way back (runbook step 8). `www.playcincin.com` also reaches Sevalla and redirects to the apex (checked 4 December 2026).
 
 ## DNS Setup (Cloudflare, DNS only)
 
