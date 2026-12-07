@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════════
+  DRAFT FOR LEGAL REVIEW: NOT LEGAL ADVICE, NOT READY TO PUBLISH
+  CinCin Privacy Policy, version 0.2-draft (miczagami/cincin_frontend#18)
+  Review ticket: miczagami/cincin_frontend#19
+
+  Drafted from: research/australian-launch-legal.md, ai-providers-models.md,
+  error-monitoring.md, object-storage.md, onfido-web-sdk-pwa.md and
+  production-config-checklist.md (cincin_frontend branch claude/sharp-gauss-5tdzpq);
+  decisions in cincin_frontend #11, #13, #14, #21, #22, #34; and the code of
+  cincin_backend and cincin_frontend as of 3 December 2026.
+
+  0.2-draft (7 December 2026): age verification rewritten for cincin_backend ADR 0001
+  (docs/adr/0001-self-declared-age-gate.md; backend #74, frontend #93, merged
+  5 December). Players now declare their date of birth. Onfido is used only for
+  players who must prove their age. Affects the summary and sections 2, 3, 4, 5, 6.1,
+  7, 8, 11, 13, 14 and 16.
+
+  Every point needing a lawyer's judgment is marked [LEGAL CHECK] in the page.
+  Every undecided fact is a [PLACEHOLDER IN CAPS].
+
+  OPEN QUESTIONS FOR THE LAWYER
+   1. Coverage: is the operating entity a small business operator (s 6D)? Does the
+      consent-based B2B data opt-in keep or lose the exemption? The draft assumes
+      full APP compliance either way. Opt in under s 6EA?
+   2. Automated decisions (APP 1.7-1.9, from 10 Dec 2026): is the disclosure in
+      section 6 enough for (a) the age gate, which locks play automatically when a
+      declared date of birth is under age and cannot be re-entered, (b) the Onfido ID
+      check for players who must prove their age, and (c) AI guess scoring that awards
+      points? Is (c) a decision that "significantly affects" anyone? Is a formal
+      human-review path required for (a) or (b), beyond proving one's age to staff?
+   3. Sensitive information (APP 3.3): the Onfido check reads the ID document only, with
+      no selfie or face match. Are ID document images sensitive information? Is CinCin
+      (the SDK runs in our app) or Onfido the collector? Wording of the consent shown
+      before the check (frontend #94) and Onfido retention.
+   4. Overseas disclosure (APP 1.4(f)-(g), APP 8, s 16C): is naming "the United States"
+      and "the European Union (Germany for Sentry)" specific enough? Do we need
+      the exact Onfido EU countries? Do CDN edge delivery (Sevalla static sites on
+      Cloudflare) and Google Fonts count as disclosures?
+   5. Spam Act: are the monthly Palate Wrapped, quarterly summary and weekly club
+      standings emails "commercial electronic messages"? Is a promotional push one?
+   6. Guests: APP 5 notice for guest players whose names and guesses a host enters.
+   7. Deletion: the wording on deletion and de-identification, given Australia has no
+      general right to erasure today; what records may lawfully be kept, and how long.
+   8. Children's Online Privacy Code: does the public marketing site need anything?
+   9. New Zealand: the beta is Australia only, and New Zealand is next. Will this policy
+      need NZ Privacy Act 2020 content (IPP 3A indirect collection, IPP 12) then?
+  10. Notice period for changes to this policy, and whether continued use is
+      acceptance or fresh consent is needed for material changes.
+  11. Confirm the OAIC contact details before publishing.
+  12. Self-declared age (ADR 0001): confirm our reading that no Australian (or New
+      Zealand) law requires an app that sells no alcohol to check government ID, and
+      that a declared date of birth plus acceptance of the terms is a reasonable step.
+      The ADR says this must be confirmed before the change ships; it has shipped.
+  13. Under-age declarations: we keep nothing the player entered, only a flag that they
+      must prove their age. Is that enough to show we acted on it? How long may a
+      locked account be kept (backend #43)?
+  14. Proof of age sent to staff by email (section 5): is emailing an ID document to
+      support acceptable, or must we offer only the in-app check? How long may staff
+      keep what they were sent (#32)?
+
+  WHERE THE CODE DIFFERS FROM WHAT THIS POLICY PROMISES (fix before publishing)
+   - Built (backend #38, #39, #40, merged 2026-12-03):
+       deleting an account cancels the Stripe subscription straight away;
+       30 days later a daily job deletes or de-identifies the account and deletes
+       the Stripe customer and Onfido applicant; push tokens are deleted;
+       consent records store the Terms/Privacy version, time and marketing opt-in.
+   - Being built: the player leaves their clubs at deletion; support can restore an
+     account within the 30 days.
+   - SendGrid suppression lists (unsubscribes, bounces, spam reports) are kept after
+     deletion, so a deleted player is never emailed again. Disclosed in section 13.
+   - No unsubscribe link in emails yet, and notification emails have SendGrid open
+     and click tracking on (backend #41).
+   - Marketing consent is recorded, but the sign-up step that asks for it is not built
+     yet (frontend #73).
+   - Age is self-declared since 5 Dec (ADR 0001). The app works out the region from the
+     device's time zone. The backend keeps the declared date, region, time and method
+     (SELF_DECLARED, DOCUMENT_CHECK or STAFF); an under-age entry keeps nothing but the
+     ageProofRequired flag. Staff can require proof of age and can mark a player
+     verified, both written to the audit log.
+   - The app cannot run the Onfido check yet: players who must prove their age can only
+     email support (frontend #94). Failed checks are not stored (backend #75).
+   - The backend requests only an Onfido "document" report: no selfie or face match.
+   - Onfido receives a first and last name built from the display name, plus the email.
+   - No host "everyone is 18+" attestation exists yet (#29).
+   - The Onfido SDK is not mounted yet; confirm disableAnalyticsCookies when it is.
+
+  Before publishing: replace placeholders, remove the draft banner, remove the
+  noindex meta tag, set version 1.0 and the effective date in BOTH the meta tags
+  and the visible header (sign-up stores the version accepted).
+  ═══════════════════════════════════════════════════════════════════════
+-->
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy · CinCin</title>
+  <meta name="description" content="How CinCin collects, uses, stores and shares your personal information, including age verification, AI features and where your data is processed." />
+  <link rel="canonical" href="https://playcincin.com/privacy" />
+  <!-- Draft: keep out of search until legal sign-off. Remove at publication. -->
+  <meta name="robots" content="noindex" />
+
+  <!-- Machine-readable version: the app stores the version a player accepts at sign-up -->
+  <meta name="cincin:document" content="privacy-policy" />
+  <meta name="cincin:version" content="0.2-draft" />
+  <meta name="cincin:effective-date" content="[EFFECTIVE DATE]" />
+
+  <meta name="theme-color" content="#241C18" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <!-- Fonts: Poppins (CinCin Brand Guidelines v1) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Tokens: CinCin Brand Guidelines v1, as in /index.html */
+    :root {
+      --espresso: #241C18;
+      --espresso-2: #2A201B;
+      --card: #2E2420;
+      --border: #4A3F38;
+      --muted: #9C8F85;
+      --text: #D2C6B4;
+      --light: #DDD2C0;
+      --cream: #F3ECDD;
+      --gold: #CBA135;
+      --gold-dim: rgba(203,161,53,0.14);
+      --gold-glow: rgba(203,161,53,0.35);
+      --merlot: #63192B;
+      --wine: #B4475F;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--espresso); color: var(--text); line-height: 1.7; overflow-x: hidden;
+    }
+    a { color: var(--gold); text-underline-offset: 3px; }
+    a:hover { color: var(--cream); }
+    ::selection { background: var(--gold-glow); color: var(--cream); }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    @media (max-width: 480px) { .container { padding: 0 16px; } }
+
+    /* Nav */
+    .nav { position: sticky; top: 0; z-index: 10; background: rgba(36,28,24,0.92); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+    .nav-inner { max-width: 1140px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-logo { display: flex; align-items: center; }
+    .nav-logo img { height: 32px; width: auto; }
+    .nav-actions { display: flex; align-items: center; gap: 20px; }
+    .nav-login { font-size: 14px; font-weight: 600; color: var(--cream); text-decoration: none; }
+    .nav-login:hover { color: var(--gold); }
+    .nav-cta { font-size: 14px; font-weight: 700; padding: 9px 20px; background: var(--gold); color: var(--espresso); border-radius: 999px; text-decoration: none; white-space: nowrap; }
+    .nav-cta:hover { color: var(--espresso); box-shadow: 0 8px 22px -8px var(--gold-glow); }
+    @media (max-width: 480px) { .nav-inner { padding: 0 16px; } .nav-logo img { height: 26px; } .nav-login { display: none; } }
+
+    /* Draft banner and review markers */
+    .draft { background: var(--merlot); color: var(--cream); font-size: 13px; line-height: 1.55; }
+    .draft .container { padding-top: 12px; padding-bottom: 12px; }
+    .draft strong { font-weight: 700; }
+    .lc, .ph { font-size: 0.86em; font-weight: 600; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+    .lc { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(203,161,53,0.45); }
+    .ph { color: #F2A7B6; border: 1px dashed var(--wine); white-space: normal; }
+    .lcq { color: var(--muted); font-style: italic; font-size: 0.94em; }
+    .draft .lc, .draft .ph { background: rgba(0,0,0,0.18); }
+
+    /* Header */
+    .doc-head { padding: 56px 0 32px; border-bottom: 1px solid var(--border); }
+    .pill { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; background: var(--gold-dim); color: var(--gold); }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; color: var(--cream); line-height: 1.1; letter-spacing: -0.02em; margin-top: 16px; }
+    .doc-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; font-size: 14px; color: var(--muted); }
+    .doc-meta b { color: var(--light); font-weight: 600; }
+    .lede { margin-top: 20px; max-width: 720px; font-size: 16px; font-weight: 300; color: var(--light); }
+
+    /* Layout */
+    .doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; padding: 40px 0 80px; }
+    @media (max-width: 900px) { .doc { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+    .toc { position: sticky; top: 96px; align-self: start; font-size: 13px; }
+    @media (max-width: 900px) { .toc { position: static; } }
+    .toc-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .toc ol { list-style: none; counter-reset: toc; border-left: 1px solid var(--border); }
+    .toc li { counter-increment: toc; }
+    .toc a { display: block; padding: 5px 0 5px 14px; color: var(--text); text-decoration: none; }
+    .toc a::before { content: counter(toc) ". "; color: var(--muted); }
+    .toc a:hover { color: var(--gold); }
+
+    .content { max-width: 760px; min-width: 0; }
+    .content section { padding-top: 8px; margin-bottom: 40px; }
+    .content h2 { font-size: 1.45rem; font-weight: 700; color: var(--cream); letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 14px; }
+    .content h3 { font-size: 1.02rem; font-weight: 600; color: var(--gold); margin: 22px 0 8px; }
+    .content p, .content ul, .content ol { margin-bottom: 14px; font-size: 15px; }
+    .content ul, .content ol { padding-left: 22px; }
+    .content li { margin-bottom: 6px; }
+    .content li::marker { color: var(--gold); }
+    .content strong { color: var(--light); font-weight: 600; }
+
+    .summary { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 26px; margin-bottom: 40px; }
+    .summary h2 { font-size: 1.15rem; }
+    .summary ul { margin-bottom: 0; }
+
+    .lc-box { border-left: 3px solid var(--gold); background: var(--gold-dim); border-radius: 0 12px 12px 0; padding: 12px 16px; margin: 0 0 16px; font-size: 14px; color: var(--light); }
+
+    .table-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 12px; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--espresso-2); }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { color: var(--light); font-weight: 500; }
+
+    /* Footer, as in /index.html */
+    .footer { border-top: 1px solid var(--border); padding: 48px 0; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 40px; }
+    .footer-logo { height: 30px; width: auto; }
+    .footer-brand-desc { font-size: 14px; font-weight: 500; color: var(--gold); margin-top: 12px; }
+    .footer-cols { display: flex; gap: 56px; }
+    .footer-col-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .footer-col a { display: block; font-size: 14px; color: var(--text); margin-bottom: 10px; text-decoration: none; }
+    .footer-col a:hover { color: var(--cream); }
+    .footer-col a[aria-current="page"] { color: var(--gold); }
+    .footer-bottom { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    @media (max-width: 700px) { .footer-inner { flex-direction: column; } .footer-cols { gap: 40px; } }
+  </style>
+</head>
+
+<body>
+
+  <nav class="nav" aria-label="Main">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo" aria-label="CinCin home">
+        <img src="/brand/cincin-logo-horizontal.svg" alt="CinCin" width="155" height="32" />
+      </a>
+      <div class="nav-actions">
+        <a href="https://app.playcincin.com/auth/login" class="nav-login">Log In</a>
+        <a href="https://app.playcincin.com/auth/signup" class="nav-cta">Get Started Free</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="draft" role="note">
+    <div class="container">
+      <strong>Draft for legal review. Not in force.</strong>
+      Items marked <span class="lc">[LEGAL CHECK]</span> need a lawyer's judgment; items in
+      <span class="ph">[CAPITALS]</span> are facts not yet decided. Remove this banner at publication.
+    </div>
+  </div>
+
+  <header class="doc-head">
+    <div class="container">
+      <span class="pill">Legal</span>
+      <h1>Privacy Policy</h1>
+      <div class="doc-meta">
+        <span>Version <b id="doc-version" data-version="0.2-draft">0.2 (draft)</b></span>
+        <span>Effective <b id="doc-effective" data-effective-date="[EFFECTIVE DATE]"><span class="ph">[EFFECTIVE DATE]</span></b></span>
+        <span>Last updated <b>7 December 2026</b></span>
+      </div>
+      <p class="lede">
+        CinCin is a tasting game for adults: scan a bottle, guess its tasting notes, and see whose
+        palate wins the table. This policy explains what personal information we collect to run it,
+        why, who we share it with, where it is processed, and the choices you have.
+      </p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="doc">
+
+      <nav class="toc" aria-label="Contents">
+        <div class="toc-title">Contents</div>
+        <ol>
+          <li><a href="#who-we-are">Who we are</a></li>
+          <li><a href="#what-we-collect">What we collect</a></li>
+          <li><a href="#how-we-collect">How we collect it</a></li>
+          <li><a href="#why">Why we use it</a></li>
+          <li><a href="#age-verification">Age verification and sensitive information</a></li>
+          <li><a href="#automated-decisions">Automated decisions</a></li>
+          <li><a href="#sharing">Who we share it with</a></li>
+          <li><a href="#overseas">Processing outside Australia</a></li>
+          <li><a href="#marketing">Marketing emails</a></li>
+          <li><a href="#push">Push notifications</a></li>
+          <li><a href="#device-storage">Cookies and device storage</a></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#retention">How long we keep it</a></li>
+          <li><a href="#your-rights">Access, correction and deletion</a></li>
+          <li><a href="#complaints">Complaints</a></li>
+          <li><a href="#adults-only">Adults only</a></li>
+          <li><a href="#changes">Changes and versions</a></li>
+          <li><a href="#contact">Contact us</a></li>
+        </ol>
+      </nav>
+
+      <main class="content" id="main">
+
+        <div class="summary">
+          <h2>The short version</h2>
+          <ul>
+            <li>You must be 18 or over. Before you can play, you tell us your date of birth, and we keep it.</li>
+            <li>If you enter a date that is under age, or we have reason to doubt your age, you must prove it before you can play: with an ID check run by our verification partner, Onfido, or by showing our support team. We don't keep copies of your ID.</li>
+            <li>We don't keep the photos you take of bottle labels. They go to our AI provider, Anthropic, to identify the bottle, and then they're gone from our systems.</li>
+            <li>Some things are decided automatically: whether the date of birth you enter lets you play, whether an ID check passes, and whether the AI counts a guess as correct. Section 6 explains them and how to ask for a review.</li>
+            <li>Some of our service providers process data outside Australia, in the United States and the European Union. Section 8 names them.</li>
+            <li>We don't sell your personal information, and there are no advertising or analytics trackers on our site or app.</li>
+            <li>You can download your data, correct it, or delete your account from Settings in the app.</li>
+          </ul>
+        </div>
+
+        <!-- 1 -->
+        <section id="who-we-are">
+          <h2>1. Who we are</h2>
+          <p>
+            CinCin is operated by <span class="ph">[OPERATOR NAME]</span> (ABN <span class="ph">[ABN]</span>),
+            of <span class="ph">[REGISTERED ADDRESS]</span> ("CinCin", "we", "us"). This policy covers the
+            website at playcincin.com, the CinCin app at app.playcincin.com, and the emails and notifications we send.
+          </p>
+          <p>
+            We handle personal information in line with the <em>Privacy Act 1988</em> (Cth) and the
+            Australian Privacy Principles (APPs).
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Whether the Act applies to the operator (small business exemption, s 6D, and the effect of the B2B data opt-in in section 7). This draft commits to full APP compliance either way; consider an s 6EA opt-in.</span>
+          </p>
+          <p>
+            CinCin doesn't sell or supply alcohol. Bottles are bought from licensed retailers, never through us.
+          </p>
+        </section>
+
+        <!-- 2 -->
+        <section id="what-we-collect">
+          <h2>2. What we collect</h2>
+
+          <h3>Your account</h3>
+          <ul>
+            <li>Your email address, a display name, and a password (we store only a secure hash of it, never the password itself).</li>
+            <li>Anything you add to your profile: a profile photo, a short bio, a location, and the kinds of drinks you like.</li>
+            <li>If you sign in with Google or Apple: the account identifier and email address that provider gives us.</li>
+            <li>Your settings and choices: notification preferences, your data-sharing choice, and the version of these terms and this policy you accepted, with the date <span class="ph">[ONCE BUILT, cincin_frontend#73]</span>.</li>
+          </ul>
+
+          <h3>Your age</h3>
+          <p>
+            See <a href="#age-verification">section 5</a>. In short: we keep the date of birth you enter, your region,
+            when you confirmed your age and how. If you must prove your age with an ID check, Onfido collects images
+            of your ID document. We give Onfido your email address and a name taken from your display name, and we
+            receive and keep the result, the date of birth on your document and Onfido's reference for your check.
+          </p>
+
+          <h3>Your games</h3>
+          <ul>
+            <li>The games you host or join: the bottle, the settings, the rounds, the guesses you type, whether each was correct, the points awarded, your score, and when you opted out.</li>
+            <li>For guesses the AI assessed (see <a href="#automated-decisions">section 6</a>), a short record of its reasoning.</li>
+            <li>Games played offline, which the app stores on your device and sends to us when you reconnect.</li>
+            <li>Your Cellar Clubs: the clubs you run or join, membership, games submitted to a club, season standings and awards, and club activity.</li>
+            <li>Sponsored bonus points you earn (see section 7).</li>
+          </ul>
+
+          <h3>Guest players</h3>
+          <p>
+            A host can add guests who don't have a CinCin account. For each guest we store the display name the host
+            enters, their guesses and their scores, as part of the host's game. Hosts should only add people who are
+            18 or over and who are happy to be added, and should point them to this policy.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">APP 5 notice for guests whose information is collected through the host; whether a guest-facing notice is needed in the app (cincin_frontend#29).</span>
+          </p>
+
+          <h3>Bottle label scans</h3>
+          <ul>
+            <li>When you scan a label, the app shrinks the photo and removes its hidden metadata (such as the location it was taken) before sending it.</li>
+            <li>We send the photo to Anthropic to identify the bottle, and <strong>we don't store the photo</strong>.</li>
+            <li>We keep a record of the scan: when, how (camera, barcode or search), the bottle identified, and how confident the AI was.</li>
+            <li>Please photograph the label only. If people are in the shot, their images go to Anthropic too.</li>
+          </ul>
+
+          <h3>Your Palate Profile</h3>
+          <p>
+            From your games we work out how accurate your guesses are by flavour family and drink type, how that
+            changes over time, and monthly and quarterly summaries (such as Palate Wrapped). These describe your
+            tasting skill. We don't use them to make judgements about your drinking.
+          </p>
+
+          <h3>Subscription and payments</h3>
+          <p>
+            Payments are handled by Stripe. You enter your card details on Stripe's checkout page, and we never see
+            or store your full card number. We keep your Stripe customer and subscription references, your plan,
+            its status, renewal date and trial dates.
+          </p>
+
+          <h3>Notifications and emails</h3>
+          <ul>
+            <li>The in-app notifications we send you, and whether each was delivered by push or email.</li>
+            <li>If you allow push notifications, a token for your browser or device, and its platform.</li>
+          </ul>
+
+          <h3>Shopping links and sponsored tastings</h3>
+          <ul>
+            <li>When you tap a link to a retailer, we record which link, which bottle, which retailer, where in the app you tapped it, and when.</li>
+            <li>We count how often sponsored tastings are shown and played. These counts are totals and aren't linked to you.</li>
+          </ul>
+
+          <h3>Technical information</h3>
+          <ul>
+            <li>Our servers see your IP address when you connect. We use it to protect the service, for example to limit repeated login attempts. When you accept these terms or change a consent choice, we record your IP address and browser with that record, until your account is deleted. <span class="ph">[CONFIRM: WHETHER HOSTING LOGS RETAIN IP ADDRESSES, AND FOR HOW LONG]</span></li>
+            <li>When the app or our servers hit an error, we send an error report to Sentry. It carries a random account identifier, your browser and operating system, the page, and technical details of the error. We remove email addresses, names, IP addresses, cookies, request contents and other personal details before it is sent.</li>
+          </ul>
+
+          <h3>When you contact us</h3>
+          <p>Your message, your contact details and our reply.</p>
+
+          <h3>What we don't collect</h3>
+          <p>
+            We don't collect your precise location, your contacts, or how much you drink. There are no advertising
+            or analytics trackers on playcincin.com or in the app.
+          </p>
+        </section>
+
+        <!-- 3 -->
+        <section id="how-we-collect">
+          <h2>3. How we collect it</h2>
+          <ul>
+            <li><strong>From you</strong>, when you sign up, fill in your profile, play, scan, join clubs, subscribe or contact us.</li>
+            <li><strong>From other players</strong>, when a host adds you to a game, a club admin approves a game, or another player's game involves you.</li>
+            <li><strong>From our providers</strong>: Onfido (if you do an ID check: its result and the date of birth on your document), Stripe (payment and subscription status), Google or Apple (if you sign in with them), and SendGrid (email delivery).</li>
+            <li><strong>Automatically</strong>, from your device and browser when you use CinCin (section 11).</li>
+          </ul>
+          <p>
+            If you don't give us the information we ask for, you may not be able to use CinCin. For example, you can't
+            play without confirming your age, and you can't subscribe without a payment method.
+          </p>
+        </section>
+
+        <!-- 4 -->
+        <section id="why">
+          <h2>4. Why we use it</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Purpose</th><th>Information used</th></tr></thead>
+              <tbody>
+                <tr><td>Create and secure your account</td><td>Email, display name, password hash, sign-in provider ID, IP address (transiently)</td></tr>
+                <tr><td>Keep CinCin adults-only</td><td>Date of birth, region, how your age was confirmed, ID-check result if you did one (section 5)</td></tr>
+                <tr><td>Run games, score guesses and keep leaderboards</td><td>Games, guesses, scores, club data, guest names; guess text sent to Anthropic (section 6)</td></tr>
+                <tr><td>Identify bottles you scan</td><td>Label photo (sent to Anthropic, not stored), scan record</td></tr>
+                <tr><td>Build your Palate Profile and summaries</td><td>Your games and guesses</td></tr>
+                <tr><td>Bill your Pro subscription</td><td>Stripe references, plan, subscription status</td></tr>
+                <tr><td>Send the notifications and emails you choose, and service messages</td><td>Email, push token, notification preferences</td></tr>
+                <tr><td>Choose which sponsored tastings to show you</td><td>Your drink preferences and the location in your profile. Sponsors don't receive them.</td></tr>
+                <tr><td>Fix bugs and keep the service running</td><td>Error reports (section 2)</td></tr>
+                <tr><td>Answer you and handle requests</td><td>Your messages and account details</td></tr>
+                <tr><td>Meet our legal obligations, such as tax records</td><td>Payment and subscription records</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            We use your information for these purposes, for purposes you would reasonably expect that are related to
+            them, with your consent, or where the law requires or allows it. We don't sell your personal information.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">APP 6 secondary-purpose wording, and whether using drink preferences and profile location to pick sponsored content needs its own consent.</span>
+          </p>
+        </section>
+
+        <!-- 5 -->
+        <section id="age-verification">
+          <h2>5. Age verification and sensitive information</h2>
+          <p>
+            CinCin is about alcoholic drinks, so it is only for adults. Before you can play, scan bottles or join clubs,
+            you confirm your age by entering your date of birth.
+          </p>
+          <h3>Entering your date of birth</h3>
+          <ol>
+            <li>You enter your full date of birth. The app works out your region (for example, Australia) from your device's time zone, and shows it to you.</li>
+            <li>If your date shows you are old enough to drink alcohol in your region, you can play straight away. We keep the date you entered, your region, when you entered it, and that your age was self-declared.</li>
+            <li>If it doesn't, we don't keep the date you entered. Your account is locked from play, and you can't enter a date again. To unlock it, you must prove your age (below).</li>
+          </ol>
+          <p>
+            Entering a false date of birth breaks our <a href="/terms#age-verification">Terms of Use</a>.
+          </p>
+          <p>
+            An ID check isn't required by law for a service like ours, so we don't ask everyone for one.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Confirm this statement (cincin_backend ADR 0001), and that a declared date of birth is a reasonable step for an alcohol-themed game.</span>
+          </p>
+
+          <h3>When you must prove your age</h3>
+          <p>
+            You must prove your age before you can play if you entered a date under the drinking age for your region,
+            or if our support team has reason to doubt your age, for example after a report. You can do this in two ways:
+          </p>
+          <ul>
+            <li><strong>An ID check</strong> with our verification partner, Onfido (part of Entrust). We explain the check and ask for your consent first; you start it yourself. Onfido's software, running inside our app, captures your ID document, reads its details including your date of birth, and tells us the result. We then work out your age from that date (section 6). <span class="ph">[ONCE BUILT, cincin_frontend#94]</span></li>
+            <li><strong>Showing our support team</strong> by contacting <span class="ph">[SUPPORT EMAIL]</span>. A staff member checks your proof of age and records your date of birth, your region, that staff confirmed it, and why. <span class="ph">[WHAT PROOF STAFF ACCEPT, HOW IT IS SENT, AND HOW LONG STAFF KEEP IT, cincin_frontend#32]</span></li>
+          </ul>
+          <p>
+            We only ask for an ID check in these cases, so most players never do one.
+          </p>
+
+          <h3>Sensitive information</h3>
+          <p>
+            The ID check doesn't use a selfie or face scan, so neither we nor Onfido collect biometric information,
+            which the Privacy Act treats as <strong>sensitive information</strong>. If we ever add a face match, we
+            will ask for your express consent first, and use it only to verify your age.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Whether CinCin or Onfido is the collector (the SDK runs in our app); the consent wording shown before the check (cincin_frontend#94); whether ID document images are themselves sensitive information.</span>
+          </p>
+
+          <h3>What each party keeps</h3>
+          <ul>
+            <li><strong>We keep</strong>: your date of birth, your region, when your age was confirmed, and how (you entered it, an ID check, or our support team). After an ID check we also keep its result and Onfido's reference for it. We don't keep images of your ID or your face. If you entered an under-age date, we keep only that you must prove your age.</li>
+            <li><strong>Onfido keeps</strong>, if you do an ID check, the images and extracted details for <span class="ph">[ONFIDO RETENTION PERIOD, TO BE CONFIGURED ON THE ACCOUNT, cincin_frontend#7]</span>, then deletes them. Onfido processes them in its European Union region (section 8). Onfido's own privacy notice also applies: <span class="ph">[LINK TO ONFIDO/ENTRUST PRIVACY NOTICE]</span>.</li>
+          </ul>
+
+          <h3>If you don't want to do the ID check</h3>
+          <p>
+            You can say no, or stop part-way, and show our support team instead. You can keep your account, but you
+            can't play, scan or join clubs until your age is confirmed. You can withdraw your consent by contacting us;
+            we will then ask Onfido to delete your images <span class="ph">[CONFIRM HOW WITHDRAWAL IS HANDLED]</span>.
+          </p>
+        </section>
+
+        <!-- 6 -->
+        <section id="automated-decisions">
+          <h2>6. Automated decisions</h2>
+          <p>
+            Some decisions about you are made by computer programs without a person reviewing them first. We tell you
+            about them here, as the Privacy Act requires from 10 December 2026.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">APP 1.7 to 1.9: whether these descriptions give "the kinds of personal information used" and "the kinds of decisions" in enough detail, and whether both decisions are in scope.</span>
+          </p>
+
+          <h3>6.1 Your age: whether you can play</h3>
+          <ul>
+            <li><strong>What is decided:</strong> whether your account is age-verified. Until it is, you can't play games, scan bottles, view the bottle library or join Cellar Clubs.</li>
+            <li><strong>How, when you enter your date of birth:</strong> our system works out your age from the date you enter and compares it with the drinking age for your region. If you are old enough, you are verified straight away. If not, your account is locked from play until you prove your age, and you can't enter a date again.</li>
+            <li><strong>How, if you do an ID check:</strong> Onfido's software analyses your ID document and returns a result. Our system then verifies you automatically only if Onfido's result is clear, a date of birth was read from your document, and that date shows you are old enough for your region. If any of these fails, you are not verified.</li>
+            <li><strong>Information used:</strong> the date of birth you enter and your region; for an ID check, also your ID document images and the details read from them, and the name and email address we give Onfido.</li>
+            <li><strong>Human review:</strong> if you are locked out, or your ID check fails, a person on our support team can confirm your age instead: <span class="ph">[SUPPORT EMAIL AND TIMEFRAME, cincin_frontend#32]</span>. <span class="lc">[LEGAL CHECK]</span> <span class="lcq">Whether this support route is enough, or a formal review request is legally required (cincin_backend#44).</span></li>
+          </ul>
+
+          <h3>6.2 AI guess scoring: whether a guess earns points</h3>
+          <ul>
+            <li><strong>What is decided:</strong> whether a guess you type matches one of the bottle's tasting notes, which decides whether it earns points. Points count towards game results, club season standings and awards.</li>
+            <li><strong>How:</strong> we first check your guess against the notes ourselves (exact words and our flavour list). If that finds no match, we ask an AI model from Anthropic whether your guess means the same thing as one of the notes, for example a synonym, a different spelling or a regional term. If the AI finds a match, points are awarded automatically. If the AI is unavailable, only our own check is used.</li>
+            <li><strong>Information used:</strong> the text of your guess and the bottle's tasting notes. We don't send your name, email or account details with it.</li>
+            <li><strong>Limits:</strong> the AI can be wrong. It can accept a guess a person would reject, or miss one a person would accept.</li>
+            <li><strong>Review:</strong> if you think a guess was scored wrongly, tell us: <span class="ph">[SCORE DISPUTE PROCESS AND CONTACT]</span>.</li>
+          </ul>
+          <p>
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Whether AI guess scoring "significantly affects" anyone's rights or interests. It is disclosed here out of caution (cincin_frontend#18 comment, ai-providers-models.md open question 4).</span>
+          </p>
+        </section>
+
+        <!-- 7 -->
+        <section id="sharing">
+          <h2>7. Who we share it with</h2>
+
+          <h3>Service providers</h3>
+          <p>
+            These companies process personal information for us, under contracts that limit what they can do with it.
+            <span class="ph">[CONFIRM A DATA PROCESSING AGREEMENT IS IN PLACE WITH EACH]</span>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Provider</th><th>What it does</th><th>What it receives</th><th>Where</th></tr></thead>
+              <tbody>
+                <tr><td>Sevalla</td><td>Hosts our servers, database, app and website</td><td>Everything we store</td><td>Australia (Sydney) for our servers and database. The app and website files are delivered through Cloudflare's worldwide network.</td></tr>
+                <tr><td>Onfido (Entrust)</td><td>ID checks, only for players who must prove their age</td><td>ID document images, name, email</td><td>European Union <span class="ph">[CONFIRM COUNTRIES FOR ONFIDO'S EU REGION]</span></td></tr>
+                <tr><td>Anthropic</td><td>AI: identifies scanned bottles, assesses guesses, writes tasting notes for bottles that lack them</td><td>Label photos, guess text, bottle details</td><td>United States</td></tr>
+                <tr><td>Stripe</td><td>Payments and subscriptions</td><td>Name, email, card and billing details, subscription</td><td>United States <span class="ph">[AND AUSTRALIA? CONFIRM]</span></td></tr>
+                <tr><td>Twilio SendGrid</td><td>Sends our emails</td><td>Email address, email content, opens and clicks</td><td>United States</td></tr>
+                <tr><td>Google Firebase Cloud Messaging</td><td>Delivers push notifications</td><td>Push token, notification content</td><td>United States</td></tr>
+                <tr><td>Sentry</td><td>Error reports</td><td>Random account identifier, browser and system, error details</td><td>Germany (EU). Sentry's account settings and job check-ins, which carry no player data, stay in the United States.</td></tr>
+                <tr><td>Google Fonts</td><td>Serves the font our site and app use</td><td>Your IP address and browser details, when a page loads the font</td><td>United States <span class="lc">[LEGAL CHECK]</span> <span class="lcq">or self-host the font and drop this row</span></td></tr>
+                <tr><td><span class="ph">[MAIL PROVIDER FOR hello@playcincin.com, cincin_frontend#32]</span></td><td>Our support mailbox</td><td>Your messages</td><td><span class="ph">[COUNTRY]</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Your web browser's own push service (for example Google, Apple or Mozilla, depending on your browser) also
+            carries push notifications to your device.
+          </p>
+
+          <h3>Other players</h3>
+          <p>
+            Your display name, profile photo, scores and game results are visible to the people you play with and to
+            members of your Cellar Clubs, including on leaderboards and season results. Guesses are shown in game
+            results. Share cards you choose to share show your display name and results.
+          </p>
+
+          <h3>Sponsors and retailers</h3>
+          <p>
+            Sponsors of featured tastings don't receive your personal information; they may receive totals, such as how
+            many times their tasting was played. When you follow a link to a retailer, you leave CinCin and the
+            retailer's own privacy policy applies. The link doesn't tell the retailer who you are.
+          </p>
+
+          <h3>Anonymised data for industry insights (opt-in)</h3>
+          <p>
+            Pro subscribers can choose, in Settings, to let us use their game data in anonymised form for tasting
+            insights shared with the drinks industry. It is off unless you turn it on, and you can turn it off at any time.
+            <span class="ph">[WHO RECEIVES IT, WHAT IT CONTAINS, AND HOW IT IS DE-IDENTIFIED: NOT DECIDED; NOTHING IS SHARED TODAY]</span>
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">De-identification standard; whether this is a disclosure "for a benefit" under s 6D(4); consent wording.</span>
+          </p>
+
+          <h3>Other cases</h3>
+          <p>
+            We may disclose information where the law requires or allows it (for example to a court, regulator or
+            police), to protect someone's safety, or to a buyer of our business, who would have to handle it under this
+            policy. <span class="lc">[LEGAL CHECK]</span> <span class="lcq">Business-transfer clause.</span>
+          </p>
+        </section>
+
+        <!-- 8 -->
+        <section id="overseas">
+          <h2>8. Processing outside Australia</h2>
+          <p>
+            Our servers and database are in Australia. Some of our providers process personal information overseas:
+          </p>
+          <ul>
+            <li><strong>United States:</strong> Anthropic (AI), Stripe (payments), Twilio SendGrid (email), Google Firebase (push notifications) and Google Fonts.</li>
+            <li><strong>European Union:</strong> Onfido (ID checks, if you do one) <span class="ph">[COUNTRIES]</span>, and Sentry (error reports) in Germany.</li>
+          </ul>
+          <p>
+            Before we disclose personal information overseas, we take reasonable steps to make sure the recipient
+            handles it consistently with the APPs, including data processing agreements. We remain accountable for how
+            they handle it. <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">APP 8.1 and s 16C; whether the CDN delivery and Google Fonts rows are "disclosures"; whether the countries are named precisely enough (APP 1.4(g)).</span>
+          </p>
+        </section>
+
+        <!-- 9 -->
+        <section id="marketing">
+          <h2>9. Marketing emails</h2>
+          <p>
+            We only send you marketing emails, such as news, tips and offers, if you opt in. The box at sign-up is never
+            pre-ticked, and you can change your mind in Settings at any time <span class="ph">[ONCE BUILT, cincin_frontend#73]</span>.
+          </p>
+          <p>
+            Every marketing email identifies us and has a working unsubscribe link. We action unsubscribes within
+            5 business days, and you don't need to log in.
+          </p>
+          <p>
+            Service messages are not marketing, and we send them while you have an account: email verification,
+            password resets, receipts, failed payments, trial-ending and renewal reminders, and changes to your
+            account or club membership.
+          </p>
+          <p>
+            You choose which game and club emails you get (such as Palate Wrapped, quarterly summaries and season
+            reports) in Settings. Each of these emails also has an unsubscribe link that turns them off, and we don't
+            track whether you open them or click their links.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Whether these summary and digest emails are "commercial electronic messages" under the Spam Act 2003 and so need opt-in consent and an unsubscribe link.</span>
+          </p>
+        </section>
+
+        <!-- 10 -->
+        <section id="push">
+          <h2>10. Push notifications</h2>
+          <p>
+            Push notifications are off until you allow them on your device. In Settings you choose which kinds you get:
+            game invites, club activity, season reminders, Palate updates and digests. Promotional notifications are
+            a separate choice, off unless you turn them on <span class="ph">[ONCE BUILT, cincin_frontend#73]</span>.
+            You can also switch push off in your device or browser settings.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Whether a promotional push notification is a commercial electronic message under the Spam Act.</span>
+          </p>
+        </section>
+
+        <!-- 11 -->
+        <section id="device-storage">
+          <h2>11. Cookies and device storage</h2>
+          <p>
+            The playcincin.com website sets no cookies and runs no analytics. The app stores some information on your
+            device so it works, and so you can play offline:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
+              <tbody>
+                <tr><td>Sign-in tokens (session storage)</td><td>Keep you signed in in that tab</td><td>Until you close the tab or log out</td></tr>
+                <tr><td>Offline data (IndexedDB): recent bottles, games waiting to sync, a copy of your profile, Palate Profile and game history</td><td>Play and view your profile offline</td><td>Until replaced, synced, or the app's data is cleared</td></tr>
+                <tr><td>Cached app responses (service worker caches)</td><td>Speed and offline use</td><td>Your personal responses are cleared when you log out</td></tr>
+                <tr><td>Install prompt state (local storage)</td><td>Remember whether to suggest installing the app</td><td>Until cleared</td></tr>
+                <tr><td>Onfido's analytics cookie, <code>onfido-web-sdk-analytics</code></td><td>Set by Onfido's software during an ID check</td><td>30 days <span class="ph">[CONFIRM: WE INTEND TO SWITCH THIS COOKIE OFF]</span></td></tr>
+                <tr><td>Stripe's cookies on Stripe's checkout page</td><td>Payment security and fraud prevention</td><td>Set by Stripe under its own policy</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            We don't use advertising cookies or cross-site tracking. If you share a device, log out when you finish.
+          </p>
+        </section>
+
+        <!-- 12 -->
+        <section id="security">
+          <h2>12. Security</h2>
+          <ul>
+            <li>All connections to CinCin are encrypted (HTTPS).</li>
+            <li>Passwords are stored only as secure hashes. Access to production systems is limited to people who need it.</li>
+            <li>Card details stay with Stripe, and ID images stay with Onfido.</li>
+            <li>Error reports are stripped of personal details before they leave our systems.</li>
+          </ul>
+          <p>
+            No system is perfectly secure. If a data breach is likely to cause you serious harm, we will tell you and the
+            Office of the Australian Information Commissioner (OAIC), as the Notifiable Data Breaches scheme requires.
+            <span class="ph">[DATA BREACH RESPONSE PLAN TO BE WRITTEN]</span>
+          </p>
+        </section>
+
+        <!-- 13 -->
+        <section id="retention">
+          <h2>13. How long we keep it</h2>
+          <p>We keep personal information only as long as we need it, then delete or de-identify it.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Information</th><th>How long</th></tr></thead>
+              <tbody>
+                <tr><td>Your account, profile, games and Palate Profile</td><td>While your account is open. 30 days after you delete your account, it is deleted or de-identified (within a day of that).</td></tr>
+                <tr><td>Your date of birth, region, and how your age was confirmed (and your ID-check result, if you did one)</td><td>While your account is open</td></tr>
+                <tr><td>A date of birth you entered that was under age</td><td>Not kept. We keep only that you must prove your age, while your account is open <span class="ph">[OR A SET PERIOD, cincin_backend#43]</span></td></tr>
+                <tr><td>ID images at Onfido, if you did an ID check</td><td><span class="ph">[ONFIDO RETENTION PERIOD]</span></td></tr>
+                <tr><td>Bottle label photos</td><td>Not stored by us. Anthropic doesn't keep them by default, but may keep inputs flagged for safety review for up to 2 years under its terms.</td></tr>
+                <tr><td>Payment, subscription and tax records</td><td><span class="ph">[5 YEARS]</span>, as Australian tax law requires, even after you delete your account <span class="lc">[LEGAL CHECK]</span></td></tr>
+                <tr><td>Error reports at Sentry</td><td><span class="ph">[SENTRY RETENTION PERIOD]</span></td></tr>
+                <tr><td>Email delivery records at SendGrid</td><td><span class="ph">[SENDGRID RETENTION PERIOD]</span></td></tr>
+                <tr><td>Your email address on SendGrid's suppression lists, if you unsubscribed, an email to you bounced, or you marked one as spam</td><td>Kept after you delete your account, so that we never email you again</td></tr>
+                <tr><td>Guest players' names and guesses</td><td>As part of the host's game, until the host removes them from the lobby or the game is deleted. When a host's account is deleted, their guests' names are replaced with anonymous ones</td></tr>
+                <tr><td>Notifications</td><td>While your account is open</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 14 -->
+        <section id="your-rights">
+          <h2>14. Access, correction and deletion</h2>
+          <ul>
+            <li><strong>Download your data:</strong> in the app, Settings &rarr; Data &amp; Privacy lets you export your profile, games, guesses, scans, Palate stats and club memberships as files.</li>
+            <li><strong>Correct it:</strong> edit your profile in the app. To correct something you can't edit, such as your verified date of birth, contact us.</li>
+            <li><strong>Anonymise your game history:</strong> Settings &rarr; Data &amp; Privacy replaces your name, email, photo, bio and location with anonymous values while keeping your game results. <span class="ph">[CONFIRM WHAT THIS IS FOR AND WHETHER IT STAYS]</span></li>
+            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Deleting your account cancels any Pro subscription straight away, and you leave your Cellar Clubs. A club you run passes to its longest-standing member, or is archived if no one else is in it. For 30 days you can ask us to restore your account; a restored account doesn't get its subscription or club memberships back. After 30 days we delete or de-identify your information, and ask Stripe, and Onfido if you did an ID check, to delete theirs. We keep what the law requires, such as payment records, and your email address on SendGrid's suppression lists if it's there (section 13). Games you played with others stay in their history under an anonymous name.</li>
+            <li><strong>Ask us</strong> for access, correction or deletion by emailing <span class="ph">[privacy@playcincin.com OR hello@playcincin.com]</span>. We may need to confirm your identity. We reply within 30 days and don't charge for requests. If we refuse, we will tell you why and how to complain.</li>
+          </ul>
+          <p>
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Deletion wording, given there is no general right to erasure in Australia today (APP 11.2 destroy-or-de-identify applies); grounds for refusing access (APP 12.3).</span>
+          </p>
+        </section>
+
+        <!-- 15 -->
+        <section id="complaints">
+          <h2>15. Complaints</h2>
+          <p>
+            If you think we have mishandled your personal information, contact us first at
+            <span class="ph">[privacy@playcincin.com]</span>. We will acknowledge your complaint within
+            <span class="ph">[5 BUSINESS DAYS]</span> and aim to resolve it within 30 days.
+          </p>
+          <p>
+            If you are not satisfied, you can complain to the Office of the Australian Information Commissioner:
+            <a href="https://www.oaic.gov.au" rel="noopener">oaic.gov.au</a>, phone 1300 363 992.
+          </p>
+        </section>
+
+        <!-- 16 -->
+        <section id="adults-only">
+          <h2>16. Adults only</h2>
+          <p>
+            CinCin is for people aged 18 and over. It isn't designed for or directed at anyone younger. If someone enters
+            a date of birth that is under age, we don't keep it, and their account is locked from play (section 5). If
+            we learn that someone under 18 has an account, we will close it and delete their information. Hosts must only add guest
+            players who are 18 or over.
+          </p>
+          <p>
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Children's Online Privacy Code (registered by 10 December 2026): any obligations for the public marketing site. The beta is Australia only; is NZ Privacy Act 2020 content needed when New Zealand launches?</span>
+          </p>
+        </section>
+
+        <!-- 17 -->
+        <section id="changes">
+          <h2>17. Changes and versions</h2>
+          <p>
+            Each version of this policy has a version number and an effective date, shown at the top. When you sign up
+            we record which version you accepted and when.
+          </p>
+          <p>
+            If we make a significant change, we will tell you by email or in the app at least
+            <span class="ph">[30]</span> days before it takes effect. Earlier versions are available at
+            <span class="ph">[ARCHIVE URL]</span>.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Notice period, and whether a material change needs fresh consent rather than notice.</span>
+          </p>
+        </section>
+
+        <!-- 18 -->
+        <section id="contact">
+          <h2>18. Contact us</h2>
+          <p>
+            <span class="ph">[OPERATOR NAME]</span> (ABN <span class="ph">[ABN]</span>)<br />
+            <span class="ph">[POSTAL ADDRESS]</span><br />
+            Email: <span class="ph">[privacy@playcincin.com OR hello@playcincin.com]</span>
+          </p>
+          <p>See also our <a href="/terms">Terms of Use</a>.</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <img class="footer-logo" src="/brand/cincin-logo-horizontal.svg" alt="CinCin" width="145" height="30" />
+          <div class="footer-brand-desc">play your palate</div>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <div class="footer-col-title">Product</div>
+            <a href="/#how">How It Works</a>
+            <a href="/#features">Features</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/#faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <div class="footer-col-title">Company</div>
+            <a href="/privacy" aria-current="page">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+            <a href="mailto:hello@playcincin.com">Contact</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 CinCin. All rights reserved.</span>
+        <span>Taste responsibly · Sip or spit · 18+</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
