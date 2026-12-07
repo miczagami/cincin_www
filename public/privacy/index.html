@@ -2,7 +2,7 @@
 <!--
   ═══════════════════════════════════════════════════════════════════════
   DRAFT FOR LEGAL REVIEW: NOT LEGAL ADVICE, NOT READY TO PUBLISH
-  CinCin Privacy Policy, version 0.1-draft (miczagami/cincin_frontend#18)
+  CinCin Privacy Policy, version 0.2-draft (miczagami/cincin_frontend#18)
   Review ticket: miczagami/cincin_frontend#19
 
   Drafted from: research/australian-launch-legal.md, ai-providers-models.md,
@@ -10,6 +10,12 @@
   production-config-checklist.md (cincin_frontend branch claude/sharp-gauss-5tdzpq);
   decisions in cincin_frontend #11, #13, #14, #21, #22, #34; and the code of
   cincin_backend and cincin_frontend as of 3 December 2026.
+
+  0.2-draft (7 December 2026): age verification rewritten for cincin_backend ADR 0001
+  (docs/adr/0001-self-declared-age-gate.md; backend #74, frontend #93, merged
+  5 December). Players now declare their date of birth. Onfido is used only for
+  players who must prove their age. Affects the summary and sections 2, 3, 4, 5, 6.1,
+  7, 8, 11, 13, 14 and 16.
 
   Every point needing a lawyer's judgment is marked [LEGAL CHECK] in the page.
   Every undecided fact is a [PLACEHOLDER IN CAPS].
@@ -19,12 +25,15 @@
       consent-based B2B data opt-in keep or lose the exemption? The draft assumes
       full APP compliance either way. Opt in under s 6EA?
    2. Automated decisions (APP 1.7-1.9, from 10 Dec 2026): is the disclosure in
-      section 6 enough for (a) the Onfido age check that locks play and (b) AI guess
-      scoring that awards points? Is (b) a decision that "significantly affects"
-      anyone? Is a human-review path required for (a)?
-   3. Biometric consent (APP 3.3): is the selfie / face match (if the Onfido workflow
-      uses one) collected by CinCin (the SDK runs in our app) or by Onfido? Wording
-      of the consent screen (#28) and Onfido retention.
+      section 6 enough for (a) the age gate, which locks play automatically when a
+      declared date of birth is under age and cannot be re-entered, (b) the Onfido ID
+      check for players who must prove their age, and (c) AI guess scoring that awards
+      points? Is (c) a decision that "significantly affects" anyone? Is a formal
+      human-review path required for (a) or (b), beyond proving one's age to staff?
+   3. Sensitive information (APP 3.3): the Onfido check reads the ID document only, with
+      no selfie or face match. Are ID document images sensitive information? Is CinCin
+      (the SDK runs in our app) or Onfido the collector? Wording of the consent shown
+      before the check (frontend #94) and Onfido retention.
    4. Overseas disclosure (APP 1.4(f)-(g), APP 8, s 16C): is naming "the United States"
       and "the European Union (Germany for Sentry)" specific enough? Do we need
       the exact Onfido EU countries? Do CDN edge delivery (Sevalla static sites on
@@ -40,6 +49,16 @@
   10. Notice period for changes to this policy, and whether continued use is
       acceptance or fresh consent is needed for material changes.
   11. Confirm the OAIC contact details before publishing.
+  12. Self-declared age (ADR 0001): confirm our reading that no Australian (or New
+      Zealand) law requires an app that sells no alcohol to check government ID, and
+      that a declared date of birth plus acceptance of the terms is a reasonable step.
+      The ADR says this must be confirmed before the change ships; it has shipped.
+  13. Under-age declarations: we keep nothing the player entered, only a flag that they
+      must prove their age. Is that enough to show we acted on it? How long may a
+      locked account be kept (backend #43)?
+  14. Proof of age sent to staff by email (section 5): is emailing an ID document to
+      support acceptable, or must we offer only the in-app check? How long may staff
+      keep what they were sent (#32)?
 
   WHERE THE CODE DIFFERS FROM WHAT THIS POLICY PROMISES (fix before publishing)
    - Built (backend #38, #39, #40, merged 2026-12-03):
@@ -55,8 +74,14 @@
      and click tracking on (backend #41).
    - Marketing consent is recorded, but the sign-up step that asks for it is not built
      yet (frontend #73).
-   - The backend requests only an Onfido "document" report: no selfie or face match
-     today. Failed checks are not stored and there is no manual-review path (#9, #32).
+   - Age is self-declared since 5 Dec (ADR 0001). The app works out the region from the
+     device's time zone. The backend keeps the declared date, region, time and method
+     (SELF_DECLARED, DOCUMENT_CHECK or STAFF); an under-age entry keeps nothing but the
+     ageProofRequired flag. Staff can require proof of age and can mark a player
+     verified, both written to the audit log.
+   - The app cannot run the Onfido check yet: players who must prove their age can only
+     email support (frontend #94). Failed checks are not stored (backend #75).
+   - The backend requests only an Onfido "document" report: no selfie or face match.
    - Onfido receives a first and last name built from the display name, plus the email.
    - No host "everyone is 18+" attestation exists yet (#29).
    - The Onfido SDK is not mounted yet; confirm disableAnalyticsCookies when it is.
@@ -78,7 +103,7 @@
 
   <!-- Machine-readable version: the app stores the version a player accepts at sign-up -->
   <meta name="cincin:document" content="privacy-policy" />
-  <meta name="cincin:version" content="0.1-draft" />
+  <meta name="cincin:version" content="0.2-draft" />
   <meta name="cincin:effective-date" content="[EFFECTIVE DATE]" />
 
   <meta name="theme-color" content="#241C18" />
@@ -230,9 +255,9 @@
       <span class="pill">Legal</span>
       <h1>Privacy Policy</h1>
       <div class="doc-meta">
-        <span>Version <b id="doc-version" data-version="0.1-draft">0.1 (draft)</b></span>
+        <span>Version <b id="doc-version" data-version="0.2-draft">0.2 (draft)</b></span>
         <span>Effective <b id="doc-effective" data-effective-date="[EFFECTIVE DATE]"><span class="ph">[EFFECTIVE DATE]</span></b></span>
-        <span>Last updated <b>3 December 2026</b></span>
+        <span>Last updated <b>7 December 2026</b></span>
       </div>
       <p class="lede">
         CinCin is a tasting game for adults: scan a bottle, guess its tasting notes, and see whose
@@ -274,10 +299,10 @@
         <div class="summary">
           <h2>The short version</h2>
           <ul>
-            <li>You must be 18 or over. We check this with an ID check run by our verification partner, Onfido, before you can play. You choose to start it, and we ask for your consent first.</li>
-            <li>We keep the result of that check and your date of birth. We don't keep copies of your ID.</li>
+            <li>You must be 18 or over. Before you can play, you tell us your date of birth, and we keep it.</li>
+            <li>If you enter a date that is under age, or we have reason to doubt your age, you must prove it before you can play: with an ID check run by our verification partner, Onfido, or by showing our support team. We don't keep copies of your ID.</li>
             <li>We don't keep the photos you take of bottle labels. They go to our AI provider, Anthropic, to identify the bottle, and then they're gone from our systems.</li>
-            <li>Two things are decided automatically: whether your age check passes, and whether the AI counts a guess as correct. Section 6 explains both and how to ask for a review.</li>
+            <li>Some things are decided automatically: whether the date of birth you enter lets you play, whether an ID check passes, and whether the AI counts a guess as correct. Section 6 explains them and how to ask for a review.</li>
             <li>Some of our service providers process data outside Australia, in the United States and the European Union. Section 8 names them.</li>
             <li>We don't sell your personal information, and there are no advertising or analytics trackers on our site or app.</li>
             <li>You can download your data, correct it, or delete your account from Settings in the app.</li>
@@ -312,15 +337,15 @@
             <li>Your email address, a display name, and a password (we store only a secure hash of it, never the password itself).</li>
             <li>Anything you add to your profile: a profile photo, a short bio, a location, and the kinds of drinks you like.</li>
             <li>If you sign in with Google or Apple: the account identifier and email address that provider gives us.</li>
-            <li>Your settings and choices: notification preferences, your data-sharing choice, and the version of these terms and this policy you accepted, with the date <span class="ph">[ONCE BUILT, cincin_frontend#28]</span>.</li>
+            <li>Your settings and choices: notification preferences, your data-sharing choice, and the version of these terms and this policy you accepted, with the date <span class="ph">[ONCE BUILT, cincin_frontend#73]</span>.</li>
           </ul>
 
-          <h3>Your age check</h3>
+          <h3>Your age</h3>
           <p>
-            See <a href="#age-verification">section 5</a>. In short: Onfido collects images of your ID document.
-            We give Onfido your email address and a name taken from your display name. We receive and keep the
-            result, the date of birth on your document, the date you were verified, the region the check was for,
-            and Onfido's reference for your check.
+            See <a href="#age-verification">section 5</a>. In short: we keep the date of birth you enter, your region,
+            when you confirmed your age and how. If you must prove your age with an ID check, Onfido collects images
+            of your ID document. We give Onfido your email address and a name taken from your display name, and we
+            receive and keep the result, the date of birth on your document and Onfido's reference for your check.
           </p>
 
           <h3>Your games</h3>
@@ -397,12 +422,12 @@
           <ul>
             <li><strong>From you</strong>, when you sign up, fill in your profile, play, scan, join clubs, subscribe or contact us.</li>
             <li><strong>From other players</strong>, when a host adds you to a game, a club admin approves a game, or another player's game involves you.</li>
-            <li><strong>From our providers</strong>: Onfido (your age-check result and date of birth), Stripe (payment and subscription status), Google or Apple (if you sign in with them), and SendGrid (email delivery).</li>
+            <li><strong>From our providers</strong>: Onfido (if you do an ID check: its result and the date of birth on your document), Stripe (payment and subscription status), Google or Apple (if you sign in with them), and SendGrid (email delivery).</li>
             <li><strong>Automatically</strong>, from your device and browser when you use CinCin (section 11).</li>
           </ul>
           <p>
             If you don't give us the information we ask for, you may not be able to use CinCin. For example, you can't
-            play without completing the age check, and you can't subscribe without a payment method.
+            play without confirming your age, and you can't subscribe without a payment method.
           </p>
         </section>
 
@@ -414,7 +439,7 @@
               <thead><tr><th>Purpose</th><th>Information used</th></tr></thead>
               <tbody>
                 <tr><td>Create and secure your account</td><td>Email, display name, password hash, sign-in provider ID, IP address (transiently)</td></tr>
-                <tr><td>Keep CinCin adults-only</td><td>Age-check result, date of birth, region (section 5)</td></tr>
+                <tr><td>Keep CinCin adults-only</td><td>Date of birth, region, how your age was confirmed, ID-check result if you did one (section 5)</td></tr>
                 <tr><td>Run games, score guesses and keep leaderboards</td><td>Games, guesses, scores, club data, guest names; guess text sent to Anthropic (section 6)</td></tr>
                 <tr><td>Identify bottles you scan</td><td>Label photo (sent to Anthropic, not stored), scan record</td></tr>
                 <tr><td>Build your Palate Profile and summaries</td><td>Your games and guesses</td></tr>
@@ -440,38 +465,56 @@
           <h2>5. Age verification and sensitive information</h2>
           <p>
             CinCin is about alcoholic drinks, so it is only for adults. Before you can play, scan bottles or join clubs,
-            you complete a one-off ID check with our verification partner, Onfido (part of Entrust).
+            you confirm your age by entering your date of birth.
           </p>
-          <h3>What happens</h3>
+          <h3>Entering your date of birth</h3>
           <ol>
-            <li>We explain the check and ask for your consent. You start it yourself, and it is never pre-ticked.</li>
-            <li>Onfido's software, running inside our app, captures your ID document.</li>
-            <li>Onfido checks the document and reads its details, including your date of birth, and tells us the result.</li>
-            <li>We work out your age from the date of birth on your document and confirm you are 18 or over (section 6).</li>
+            <li>You enter your full date of birth. The app works out your region (for example, Australia) from your device's time zone, and shows it to you.</li>
+            <li>If your date shows you are old enough to drink alcohol in your region, you can play straight away. We keep the date you entered, your region, when you entered it, and that your age was self-declared.</li>
+            <li>If it doesn't, we don't keep the date you entered. Your account is locked from play, and you can't enter a date again. To unlock it, you must prove your age (below).</li>
           </ol>
+          <p>
+            Entering a false date of birth breaks our <a href="/terms#age-verification">Terms of Use</a>.
+          </p>
+          <p>
+            An ID check isn't required by law for a service like ours, so we don't ask everyone for one.
+            <span class="lc">[LEGAL CHECK]</span>
+            <span class="lcq">Confirm this statement (cincin_backend ADR 0001), and that a declared date of birth is a reasonable step for an alcohol-themed game.</span>
+          </p>
+
+          <h3>When you must prove your age</h3>
+          <p>
+            You must prove your age before you can play if you entered a date under the drinking age for your region,
+            or if our support team has reason to doubt your age, for example after a report. You can do this in two ways:
+          </p>
+          <ul>
+            <li><strong>An ID check</strong> with our verification partner, Onfido (part of Entrust). We explain the check and ask for your consent first; you start it yourself. Onfido's software, running inside our app, captures your ID document, reads its details including your date of birth, and tells us the result. We then work out your age from that date (section 6). <span class="ph">[ONCE BUILT, cincin_frontend#94]</span></li>
+            <li><strong>Showing our support team</strong> by contacting <span class="ph">[SUPPORT EMAIL]</span>. A staff member checks your proof of age and records your date of birth, your region, that staff confirmed it, and why. <span class="ph">[WHAT PROOF STAFF ACCEPT, HOW IT IS SENT, AND HOW LONG STAFF KEEP IT, cincin_frontend#32]</span></li>
+          </ul>
+          <p>
+            We only ask for an ID check in these cases, so most players never do one.
+          </p>
+
           <h3>Sensitive information</h3>
           <p>
-            The check doesn't use a selfie or face scan, so neither we nor Onfido collect biometric information,
+            The ID check doesn't use a selfie or face scan, so neither we nor Onfido collect biometric information,
             which the Privacy Act treats as <strong>sensitive information</strong>. If we ever add a face match, we
             will ask for your express consent first, and use it only to verify your age.
             <span class="lc">[LEGAL CHECK]</span>
-            <span class="lcq">Whether CinCin or Onfido is the collector of the biometric information (the SDK runs in our app); consent wording for the pre-check screen (cincin_frontend#28); whether ID document images are themselves sensitive information.</span>
+            <span class="lcq">Whether CinCin or Onfido is the collector (the SDK runs in our app); the consent wording shown before the check (cincin_frontend#94); whether ID document images are themselves sensitive information.</span>
           </p>
+
           <h3>What each party keeps</h3>
           <ul>
-            <li><strong>We keep</strong>: whether you passed, when, your date of birth as read from your document, the region the check was for, and Onfido's reference for your check. We don't keep images of your ID or your face.</li>
-            <li><strong>Onfido keeps</strong> the images and extracted details for <span class="ph">[ONFIDO RETENTION PERIOD, TO BE CONFIGURED ON THE ACCOUNT, cincin_frontend#7]</span>, then deletes them. Onfido processes them in its European Union region (section 8). Onfido's own privacy notice also applies: <span class="ph">[LINK TO ONFIDO/ENTRUST PRIVACY NOTICE]</span>.</li>
+            <li><strong>We keep</strong>: your date of birth, your region, when your age was confirmed, and how (you entered it, an ID check, or our support team). After an ID check we also keep its result and Onfido's reference for it. We don't keep images of your ID or your face. If you entered an under-age date, we keep only that you must prove your age.</li>
+            <li><strong>Onfido keeps</strong>, if you do an ID check, the images and extracted details for <span class="ph">[ONFIDO RETENTION PERIOD, TO BE CONFIGURED ON THE ACCOUNT, cincin_frontend#7]</span>, then deletes them. Onfido processes them in its European Union region (section 8). Onfido's own privacy notice also applies: <span class="ph">[LINK TO ONFIDO/ENTRUST PRIVACY NOTICE]</span>.</li>
           </ul>
-          <h3>If you don't want to do the check</h3>
+
+          <h3>If you don't want to do the ID check</h3>
           <p>
-            You can say no, or stop part-way. You can still keep your account, but you can't play, scan or join clubs
-            until you are verified. You can withdraw your consent by contacting us; we will then ask Onfido to delete
-            your images, and we will remove your verification <span class="ph">[CONFIRM HOW WITHDRAWAL IS HANDLED]</span>.
-          </p>
-          <p>
-            An ID check isn't required by law for a service like ours; we use it to keep CinCin adults-only.
-            <span class="lc">[LEGAL CHECK]</span>
-            <span class="lcq">Confirm this statement, and whether a less intrusive alternative must be offered.</span>
+            You can say no, or stop part-way, and show our support team instead. You can keep your account, but you
+            can't play, scan or join clubs until your age is confirmed. You can withdraw your consent by contacting us;
+            we will then ask Onfido to delete your images <span class="ph">[CONFIRM HOW WITHDRAWAL IS HANDLED]</span>.
           </p>
         </section>
 
@@ -485,12 +528,13 @@
             <span class="lcq">APP 1.7 to 1.9: whether these descriptions give "the kinds of personal information used" and "the kinds of decisions" in enough detail, and whether both decisions are in scope.</span>
           </p>
 
-          <h3>6.1 Your age check: whether you can play</h3>
+          <h3>6.1 Your age: whether you can play</h3>
           <ul>
             <li><strong>What is decided:</strong> whether your account is age-verified. Until it is, you can't play games, scan bottles, view the bottle library or join Cellar Clubs.</li>
-            <li><strong>How:</strong> Onfido's software analyses your ID document and returns a result. Our system then verifies you automatically only if Onfido's result is clear, a date of birth was read from your document, and that date shows you are 18 or over. If any of these fails, you are not verified.</li>
-            <li><strong>Information used:</strong> your ID document images and the details read from them, including your date of birth, the name and email address we give Onfido, and the region of the check.</li>
-            <li><strong>Human review:</strong> if your check fails or needs review, you can ask a person to look at it: <span class="ph">[REVIEW PROCESS, CONTACT AND TIMEFRAME, cincin_frontend#9 AND #32]</span>. <span class="lc">[LEGAL CHECK]</span> <span class="lcq">Whether a manual-review path is legally required; none exists in the product yet.</span></li>
+            <li><strong>How, when you enter your date of birth:</strong> our system works out your age from the date you enter and compares it with the drinking age for your region. If you are old enough, you are verified straight away. If not, your account is locked from play until you prove your age, and you can't enter a date again.</li>
+            <li><strong>How, if you do an ID check:</strong> Onfido's software analyses your ID document and returns a result. Our system then verifies you automatically only if Onfido's result is clear, a date of birth was read from your document, and that date shows you are old enough for your region. If any of these fails, you are not verified.</li>
+            <li><strong>Information used:</strong> the date of birth you enter and your region; for an ID check, also your ID document images and the details read from them, and the name and email address we give Onfido.</li>
+            <li><strong>Human review:</strong> if you are locked out, or your ID check fails, a person on our support team can confirm your age instead: <span class="ph">[SUPPORT EMAIL AND TIMEFRAME, cincin_frontend#32]</span>. <span class="lc">[LEGAL CHECK]</span> <span class="lcq">Whether this support route is enough, or a formal review request is legally required (cincin_backend#44).</span></li>
           </ul>
 
           <h3>6.2 AI guess scoring: whether a guess earns points</h3>
@@ -521,7 +565,7 @@
               <thead><tr><th>Provider</th><th>What it does</th><th>What it receives</th><th>Where</th></tr></thead>
               <tbody>
                 <tr><td>Sevalla</td><td>Hosts our servers, database, app and website</td><td>Everything we store</td><td>Australia (Sydney) for our servers and database. The app and website files are delivered through Cloudflare's worldwide network.</td></tr>
-                <tr><td>Onfido (Entrust)</td><td>Age verification</td><td>ID document images, name, email</td><td>European Union <span class="ph">[CONFIRM COUNTRIES FOR ONFIDO'S EU REGION]</span></td></tr>
+                <tr><td>Onfido (Entrust)</td><td>ID checks, only for players who must prove their age</td><td>ID document images, name, email</td><td>European Union <span class="ph">[CONFIRM COUNTRIES FOR ONFIDO'S EU REGION]</span></td></tr>
                 <tr><td>Anthropic</td><td>AI: identifies scanned bottles, assesses guesses, writes tasting notes for bottles that lack them</td><td>Label photos, guess text, bottle details</td><td>United States</td></tr>
                 <tr><td>Stripe</td><td>Payments and subscriptions</td><td>Name, email, card and billing details, subscription</td><td>United States <span class="ph">[AND AUSTRALIA? CONFIRM]</span></td></tr>
                 <tr><td>Twilio SendGrid</td><td>Sends our emails</td><td>Email address, email content, opens and clicks</td><td>United States</td></tr>
@@ -576,7 +620,7 @@
           </p>
           <ul>
             <li><strong>United States:</strong> Anthropic (AI), Stripe (payments), Twilio SendGrid (email), Google Firebase (push notifications) and Google Fonts.</li>
-            <li><strong>European Union:</strong> Onfido (age verification) <span class="ph">[COUNTRIES]</span>, and Sentry (error reports) in Germany.</li>
+            <li><strong>European Union:</strong> Onfido (ID checks, if you do one) <span class="ph">[COUNTRIES]</span>, and Sentry (error reports) in Germany.</li>
           </ul>
           <p>
             Before we disclose personal information overseas, we take reasonable steps to make sure the recipient
@@ -591,7 +635,7 @@
           <h2>9. Marketing emails</h2>
           <p>
             We only send you marketing emails, such as news, tips and offers, if you opt in. The box at sign-up is never
-            pre-ticked, and you can change your mind in Settings at any time <span class="ph">[ONCE BUILT, cincin_frontend#28]</span>.
+            pre-ticked, and you can change your mind in Settings at any time <span class="ph">[ONCE BUILT, cincin_frontend#73]</span>.
           </p>
           <p>
             Every marketing email identifies us and has a working unsubscribe link. We action unsubscribes within
@@ -617,7 +661,7 @@
           <p>
             Push notifications are off until you allow them on your device. In Settings you choose which kinds you get:
             game invites, club activity, season reminders, Palate updates and digests. Promotional notifications are
-            a separate choice, off unless you turn them on <span class="ph">[ONCE BUILT, cincin_frontend#28]</span>.
+            a separate choice, off unless you turn them on <span class="ph">[ONCE BUILT, cincin_frontend#73]</span>.
             You can also switch push off in your device or browser settings.
             <span class="lc">[LEGAL CHECK]</span>
             <span class="lcq">Whether a promotional push notification is a commercial electronic message under the Spam Act.</span>
@@ -639,7 +683,7 @@
                 <tr><td>Offline data (IndexedDB): recent bottles, games waiting to sync, a copy of your profile, Palate Profile and game history</td><td>Play and view your profile offline</td><td>Until replaced, synced, or the app's data is cleared</td></tr>
                 <tr><td>Cached app responses (service worker caches)</td><td>Speed and offline use</td><td>Your personal responses are cleared when you log out</td></tr>
                 <tr><td>Install prompt state (local storage)</td><td>Remember whether to suggest installing the app</td><td>Until cleared</td></tr>
-                <tr><td>Onfido's analytics cookie, <code>onfido-web-sdk-analytics</code></td><td>Set by Onfido's software during the age check</td><td>30 days <span class="ph">[CONFIRM: WE INTEND TO SWITCH THIS COOKIE OFF]</span></td></tr>
+                <tr><td>Onfido's analytics cookie, <code>onfido-web-sdk-analytics</code></td><td>Set by Onfido's software during an ID check</td><td>30 days <span class="ph">[CONFIRM: WE INTEND TO SWITCH THIS COOKIE OFF]</span></td></tr>
                 <tr><td>Stripe's cookies on Stripe's checkout page</td><td>Payment security and fraud prevention</td><td>Set by Stripe under its own policy</td></tr>
               </tbody>
             </table>
@@ -674,8 +718,9 @@
               <thead><tr><th>Information</th><th>How long</th></tr></thead>
               <tbody>
                 <tr><td>Your account, profile, games and Palate Profile</td><td>While your account is open. 30 days after you delete your account, it is deleted or de-identified (within a day of that).</td></tr>
-                <tr><td>Your age-check result and date of birth</td><td>While your account is open</td></tr>
-                <tr><td>ID images at Onfido</td><td><span class="ph">[ONFIDO RETENTION PERIOD]</span></td></tr>
+                <tr><td>Your date of birth, region, and how your age was confirmed (and your ID-check result, if you did one)</td><td>While your account is open</td></tr>
+                <tr><td>A date of birth you entered that was under age</td><td>Not kept. We keep only that you must prove your age, while your account is open <span class="ph">[OR A SET PERIOD, cincin_backend#43]</span></td></tr>
+                <tr><td>ID images at Onfido, if you did an ID check</td><td><span class="ph">[ONFIDO RETENTION PERIOD]</span></td></tr>
                 <tr><td>Bottle label photos</td><td>Not stored by us. Anthropic doesn't keep them by default, but may keep inputs flagged for safety review for up to 2 years under its terms.</td></tr>
                 <tr><td>Payment, subscription and tax records</td><td><span class="ph">[5 YEARS]</span>, as Australian tax law requires, even after you delete your account <span class="lc">[LEGAL CHECK]</span></td></tr>
                 <tr><td>Error reports at Sentry</td><td><span class="ph">[SENTRY RETENTION PERIOD]</span></td></tr>
@@ -695,7 +740,7 @@
             <li><strong>Download your data:</strong> in the app, Settings &rarr; Data &amp; Privacy lets you export your profile, games, guesses, scans, Palate stats and club memberships as files.</li>
             <li><strong>Correct it:</strong> edit your profile in the app. To correct something you can't edit, such as your verified date of birth, contact us.</li>
             <li><strong>Anonymise your game history:</strong> Settings &rarr; Data &amp; Privacy replaces your name, email, photo, bio and location with anonymous values while keeping your game results. <span class="ph">[CONFIRM WHAT THIS IS FOR AND WHETHER IT STAYS]</span></li>
-            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Deleting your account cancels any Pro subscription straight away, and you leave your Cellar Clubs. A club you run passes to its longest-standing member, or is archived if no one else is in it. For 30 days you can ask us to restore your account; a restored account doesn't get its subscription or club memberships back. After 30 days we delete or de-identify your information, and ask Onfido and Stripe to delete theirs. We keep what the law requires, such as payment records, and your email address on SendGrid's suppression lists if it's there (section 13). Games you played with others stay in their history under an anonymous name.</li>
+            <li><strong>Delete your account:</strong> Settings &rarr; Delete account. You are signed out straight away. Deleting your account cancels any Pro subscription straight away, and you leave your Cellar Clubs. A club you run passes to its longest-standing member, or is archived if no one else is in it. For 30 days you can ask us to restore your account; a restored account doesn't get its subscription or club memberships back. After 30 days we delete or de-identify your information, and ask Stripe, and Onfido if you did an ID check, to delete theirs. We keep what the law requires, such as payment records, and your email address on SendGrid's suppression lists if it's there (section 13). Games you played with others stay in their history under an anonymous name.</li>
             <li><strong>Ask us</strong> for access, correction or deletion by emailing <span class="ph">[privacy@playcincin.com OR hello@playcincin.com]</span>. We may need to confirm your identity. We reply within 30 days and don't charge for requests. If we refuse, we will tell you why and how to complain.</li>
           </ul>
           <p>
@@ -722,8 +767,9 @@
         <section id="adults-only">
           <h2>16. Adults only</h2>
           <p>
-            CinCin is for people aged 18 and over. It isn't designed for or directed at anyone younger. If we learn that
-            someone under 18 has an account, we will close it and delete their information. Hosts must only add guest
+            CinCin is for people aged 18 and over. It isn't designed for or directed at anyone younger. If someone enters
+            a date of birth that is under age, we don't keep it, and their account is locked from play (section 5). If
+            we learn that someone under 18 has an account, we will close it and delete their information. Hosts must only add guest
             players who are 18 or over.
           </p>
           <p>

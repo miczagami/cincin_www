@@ -2,13 +2,18 @@
 <!--
   ═══════════════════════════════════════════════════════════════════════
   DRAFT FOR LEGAL REVIEW: NOT LEGAL ADVICE, NOT READY TO PUBLISH
-  CinCin Terms of Use, version 0.1-draft (miczagami/cincin_frontend#18)
+  CinCin Terms of Use, version 0.2-draft (miczagami/cincin_frontend#18)
   Review ticket: miczagami/cincin_frontend#19
 
   Drafted from: research/australian-launch-legal.md, abac-copy-audit.md and
   ai-providers-models.md (cincin_frontend branch claude/sharp-gauss-5tdzpq);
   decisions in cincin_frontend #11, #21, #22, #30, #34; open pricing questions in
   #31; and the code of cincin_backend and cincin_frontend as of 3 December 2026.
+
+  0.2-draft (7 December 2026): age verification rewritten for cincin_backend ADR 0001
+  (backend #74, frontend #93): players declare their date of birth, and an ID check
+  or staff confirmation is needed only from players who must prove their age.
+  Affects the summary and sections 3 and the suspension clause.
 
   Every point needing a lawyer's judgment is marked [LEGAL CHECK] in the page.
   Every undecided fact is a [PLACEHOLDER IN CAPS].
@@ -40,11 +45,15 @@
       exposure arises if clubs gain chat or posting.
   12. Changes to the terms: notice period and exit right.
   13. GST: which entity sells, ABN on tax invoices, registration from launch (#31).
+  14. Self-declared age (ADR 0001): is a declared date of birth, with a term making a
+      false one a serious breach, a reasonable step for an alcohol-themed game? Is the
+      no-retry lockout after an under-age date fair (unfair contract terms)?
 
   WHERE THE CODE DIFFERS FROM WHAT THESE TERMS DESCRIBE (fix before publishing)
    - No trial-ending or renewal reminder emails exist; no price-change notice flow.
    - No host "everyone is 18+" attestation exists yet (#29).
-   - No score-dispute or age-check review route exists.
+   - No score-dispute route exists. Players who must prove their age can only email
+     support until the in-app ID check ships (frontend #94).
    - Pricing (A$12.99 monthly, A$119.88 yearly), the 7-day trial and the free-tier limits
      are taken from the code and site; #31 has not confirmed them.
 
@@ -65,7 +74,7 @@
 
   <!-- Machine-readable version: the app stores the version a player accepts at sign-up -->
   <meta name="cincin:document" content="terms-of-use" />
-  <meta name="cincin:version" content="0.1-draft" />
+  <meta name="cincin:version" content="0.2-draft" />
   <meta name="cincin:effective-date" content="[EFFECTIVE DATE]" />
 
   <meta name="theme-color" content="#241C18" />
@@ -217,9 +226,9 @@
       <span class="pill">Legal</span>
       <h1>Terms of Use</h1>
       <div class="doc-meta">
-        <span>Version <b id="doc-version" data-version="0.1-draft">0.1 (draft)</b></span>
+        <span>Version <b id="doc-version" data-version="0.2-draft">0.2 (draft)</b></span>
         <span>Effective <b id="doc-effective" data-effective-date="[EFFECTIVE DATE]"><span class="ph">[EFFECTIVE DATE]</span></b></span>
-        <span>Last updated <b>3 December 2026</b></span>
+        <span>Last updated <b>7 December 2026</b></span>
       </div>
       <p class="lede">
         These terms are the agreement between you and CinCin when you use the CinCin app and website.
@@ -263,7 +272,7 @@
         <div class="summary">
           <h2>The short version</h2>
           <ul>
-            <li>CinCin is for adults 18 and over, and you confirm your age with an ID check before you play.</li>
+            <li>CinCin is for adults 18 and over, and you confirm your age with your date of birth before you play.</li>
             <li>It is a tasting game, not a drinking game. <strong>Taste responsibly · Sip or spit · 18+.</strong> The timer is for your guess, not your glass.</li>
             <li>Pro renews automatically until you cancel. You can cancel in the app at any time, and Pro stays on until the end of the period you paid for.</li>
             <li>Our AI is good but not perfect: it can misread a label or misjudge a guess.</li>
@@ -304,14 +313,15 @@
         <section id="age-verification">
           <h2>3. Age verification</h2>
           <ul>
-            <li>Before you can play, scan bottles or join clubs, you must pass a one-off ID check run by our verification partner, Onfido. Our <a href="/privacy#age-verification">Privacy Policy</a> explains what it collects.</li>
-            <li>Use your own, genuine, current ID. Using someone else's ID or a forged one is a serious breach of these terms, and we will close your account.</li>
-            <li>If your check doesn't pass, your account stays locked from play. You can try again, or ask for a person to review the result: <span class="ph">[REVIEW PROCESS, cincin_frontend#9 AND #32]</span>.</li>
-            <li>We may ask you to verify again if we have reason to think the earlier result was wrong.</li>
+            <li>Before you can play, scan bottles or join clubs, you must enter your date of birth. It must be your own, true date of birth. Entering a false one is a serious breach of these terms, and we will close your account.</li>
+            <li>If the date you enter is under the drinking age for your region, your account is locked from play and you can't enter a date again. To unlock it, you must prove your age.</li>
+            <li>We may also ask you to prove your age at any time if we have reason to doubt it, for example after a report. Until you do, you can't play.</li>
+            <li>You can prove your age with an ID check run by our verification partner, Onfido <span class="ph">[ONCE BUILT, cincin_frontend#94]</span>, or by showing our support team: <span class="ph">[SUPPORT CONTACT AND PROCESS, cincin_frontend#32]</span>. Use your own, genuine, current ID. Using someone else's ID or a forged one is a serious breach of these terms, and we will close your account.</li>
+            <li>Our <a href="/privacy#age-verification">Privacy Policy</a> explains what we collect and keep.</li>
           </ul>
           <p>
             <span class="lc">[LEGAL CHECK]</span>
-            <span class="lcq">Whether a person-review route must be offered for failed checks (an automated decision under the Privacy Act from 10 December 2026), and limits on retries, which each cost us a paid check.</span>
+            <span class="lcq">Whether a declared date of birth is a reasonable step (cincin_backend ADR 0001); whether the no-retry lockout is fair; and whether a formal person-review route must be offered for a lockout or a failed ID check (an automated decision under the Privacy Act from 10 December 2026; cincin_backend#44).</span>
           </p>
         </section>
 
@@ -552,7 +562,7 @@
           <ul>
             <li>CinCin is in beta. We work to keep it available, but it may sometimes be interrupted for maintenance, updates or reasons outside our control. Offline play is available for bottles you have already loaded.</li>
             <li>We improve and change CinCin over time. We will tell you in advance about changes that significantly reduce what you have paid for (section 7).</li>
-            <li>CinCin relies on other companies, including Onfido (age checks), Stripe (payments), Anthropic (AI) and retailers' websites. Their terms may also apply when you use their part of the service.</li>
+            <li>CinCin relies on other companies, including Onfido (ID checks), Stripe (payments), Anthropic (AI) and retailers' websites. Their terms may also apply when you use their part of the service.</li>
           </ul>
         </section>
 
@@ -592,7 +602,7 @@
           <h3>Us</h3>
           <p>We may suspend or close your account, or restrict features, if:</p>
           <ul>
-            <li>you are under 18, or your age check fails or turns out to be false;</li>
+            <li>you are under 18, you entered a false date of birth, or you don't prove your age when we ask;</li>
             <li>you seriously or repeatedly breach these terms, or cheat;</li>
             <li>we need to, to comply with the law or protect players or CinCin; or</li>
             <li>we stop offering CinCin, with at least <span class="ph">[30]</span> days' notice.</li>
