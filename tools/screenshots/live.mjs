@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import { call } from './games.mjs';
+const { FNV } = JSON.parse(fs.readFileSync(new URL('./ids.json', import.meta.url)));
+const out = {};
+const j = async (who, id) => call(who, 'POST', '/games/join', { gameCode: (await call('Mia', 'GET', `/games/${id}/state`).catch(() => ({}))).game?.gameCode });
+const l1 = await call('Josh', 'POST', '/games', { bottleId: 'seed-henschke-hill-of-grace', multiplayerType: 'MULTI_DEVICE', visibility: 'PUBLIC', maxRounds: 10, tasteMode: 'ENTHUSIAST' });
+await call('Priya', 'POST', '/games/join', { gameCode: l1.gameCode });
+await call('Tom', 'POST', '/games/join', { gameCode: l1.gameCode });
+const l2 = await call('Lena', 'POST', '/games', { bottleId: 'seed-stone---wood-pacific-ale', multiplayerType: 'MULTI_DEVICE', visibility: 'CLUB', cellarClubId: FNV, maxRounds: 8 });
+await call('Sam', 'POST', '/games/join', { gameCode: l2.gameCode });
+const l3 = await call('Tom', 'POST', '/games', { bottleId: 'seed-archie-rose-white-rye', multiplayerType: 'REMOTE', visibility: 'PUBLIC', maxRounds: 10 });
+const lobby = await call('Mia', 'POST', '/games', { bottleId: 'seed-tyrrell-s-vat-1-semillon', multiplayerType: 'MULTI_DEVICE', visibility: 'CLUB', cellarClubId: FNV, maxRounds: 10, tasteMode: 'ENTHUSIAST' });
+for (const p of ['Josh', 'Priya']) await call(p, 'POST', '/games/join', { gameCode: lobby.gameCode });
+Object.assign(out, { l1: l1.id, l2: l2.id, l3: l3.id, lobby: lobby.id, lobbyCode: lobby.gameCode });
+fs.writeFileSync(new URL('./live.json', import.meta.url), JSON.stringify(out));
+console.log(out);

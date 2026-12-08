@@ -45,7 +45,8 @@
     "operatingSystem": "Web",
     "offers": [
       { "@type": "Offer", "price": "0", "priceCurrency": "AUD", "name": "Free" },
-      { "@type": "Offer", "price": "9.99", "priceCurrency": "AUD", "name": "Pro (Annual)" }
+      { "@type": "Offer", "price": "119.88", "priceCurrency": "AUD", "name": "Pro (Annual)" },
+      { "@type": "Offer", "price": "12.99", "priceCurrency": "AUD", "name": "Pro (Monthly)" }
     ],
     "author": {
       "@type": "Organization",
@@ -215,7 +216,7 @@
       background: var(--espresso-2);
       border-top: 1px solid var(--border);
     }
-    .mobile-menu.open { max-height: 360px; }
+    .mobile-menu.open { max-height: 400px; }
     .mobile-menu-inner { padding: 20px 24px; }
     .mobile-menu a.mobile-link { display: block; padding: 10px 0; font-size: 15px; color: var(--light); }
     .mobile-menu-btns {
@@ -291,7 +292,7 @@
     }
 
     /* ═══════════════════════════════════════════
-       PHONE MOCKUP (screens from the brand guide)
+       PHONE FRAME (real screenshots from the app, public/screens/)
        ═══════════════════════════════════════════ */
     .phone {
       width: 270px; height: 560px;
@@ -326,26 +327,9 @@
     .phone-dot { width: 6px; height: 4px; border-radius: 2px; background: var(--border); transition: all 0.3s; }
     .phone-dot.active { width: 18px; background: var(--gold); }
 
-    /* Phone inner components */
-    .ph-title { font-size: 17px; font-weight: 700; color: var(--cream); line-height: 1.2; }
-    .ph-sub { font-size: 11px; color: var(--muted); }
-    .ph-card { background: var(--card); border-radius: 14px; padding: 10px 12px; margin-bottom: 7px; display: flex; align-items: center; gap: 10px; }
-    .ph-card.me { box-shadow: inset 0 0 0 1.5px var(--gold); }
-    .ph-name { flex: 1; font-size: 12px; font-weight: 700; color: var(--cream); }
-    .ph-score { font-size: 14px; font-weight: 800; color: var(--gold); }
-    .ph-btn { border-radius: 999px; padding: 11px 0; text-align: center; font-weight: 700; font-size: 13px; }
-    .ph-btn.gold { background: var(--gold); color: var(--espresso); }
-    .ph-btn.outline { box-shadow: inset 0 0 0 1.5px var(--cream); color: var(--cream); }
-    /* The glass-bowl shape from the mark — used for avatars */
-    .ph-bowl {
-      width: 26px; height: 22px; flex-shrink: 0;
-      border-radius: 3px 3px 13px 13px / 3px 3px 19px 19px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700;
-    }
-    .ph-bowl.merlot { background: var(--merlot); color: var(--cream); }
-    .ph-bowl.gold { background: var(--gold); color: var(--espresso); }
-    .ph-bowl.line { box-shadow: inset 0 0 0 1.5px var(--border); color: var(--cream); }
+    /* Real app screenshots inside the frame */
+    .phone-screen.shot { padding: 0; }
+    .phone-screen.shot img { width: 100%; height: auto; }
 
     /* ═══════════════════════════════════════════
        HOW IT WORKS
@@ -369,6 +353,45 @@
     .step-title { font-size: 16px; font-weight: 700; color: var(--cream); margin-top: 2px; }
     .step-desc { font-size: 14px; font-weight: 300; color: var(--text); line-height: 1.6; margin-top: 4px; }
     @media (max-width: 700px) { .steps-grid { grid-template-columns: 1fr; } }
+
+    /* ═══════════════════════════════════════════
+       INSIDE THE APP — real screenshots, two per row
+       ═══════════════════════════════════════════ */
+    .tour-row {
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 64px; align-items: center;
+      margin-top: 88px;
+    }
+    .tour-row.flip { grid-template-columns: auto 1fr; }
+    .tour-row.flip .tour-copy { order: 2; }
+    .tour-copy { max-width: 440px; }
+    .tour-copy .pill { margin-bottom: 14px; }
+    .tour-title { font-size: clamp(1.4rem, 2.6vw, 1.85rem); font-weight: 700; color: var(--cream); line-height: 1.2; letter-spacing: -0.01em; }
+    .tour-desc { font-size: 15px; font-weight: 300; color: var(--text); line-height: 1.7; margin-top: 14px; }
+    .tour-note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+    .tour-phones { display: flex; gap: 22px; align-items: flex-start; }
+    .tour-phones figure:nth-child(2) { margin-top: 48px; }
+    .mini-phone {
+      width: 230px;
+      background: var(--espresso);
+      border: 2px solid var(--border);
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -20px rgba(99,25,43,0.6), 0 14px 40px rgba(0,0,0,0.45);
+    }
+    .mini-phone img { width: 100%; height: auto; }
+    .tour-phones figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
+    @media (max-width: 960px) {
+      .tour-row, .tour-row.flip { grid-template-columns: 1fr; gap: 36px; margin-top: 72px; }
+      .tour-row.flip .tour-copy { order: 0; }
+      .tour-copy { max-width: 100%; }
+      .tour-phones { justify-content: center; }
+    }
+    @media (max-width: 520px) {
+      .tour-phones { gap: 12px; }
+      .mini-phone { width: calc(50vw - 30px); border-radius: 22px; }
+      .tour-phones figure:nth-child(2) { margin-top: 28px; }
+    }
 
     /* ═══════════════════════════════════════════
        FEATURES
@@ -427,6 +450,8 @@
     .price-amount { font-size: 2.6rem; font-weight: 800; color: var(--cream); }
     .price-period { font-size: 14px; color: var(--muted); }
     .price-note { font-size: 12px; color: var(--muted); margin-top: 4px; margin-bottom: 28px; min-height: 1em; }
+    .price-alt { font-size: 15px; font-weight: 600; color: var(--light); margin-top: 6px; }
+    .pricing-gst { font-size: 13px; color: var(--muted); margin-top: 20px; }
     .price-features { list-style: none; margin-bottom: 28px; flex: 1; }
     .price-features li { display: flex; align-items: center; gap: 12px; font-size: 14px; margin-bottom: 14px; }
     .price-features li.off { color: var(--muted); }
@@ -501,9 +526,10 @@
     .footer-col a:hover { color: var(--cream); }
     .footer-bottom {
       margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
       font-size: 12px; color: var(--muted);
     }
+    .footer-responsible { color: var(--light); font-weight: 600; }
     @media (max-width: 700px) {
       .footer-inner { flex-direction: column; }
       .footer-bottom { flex-direction: column; gap: 8px; }
@@ -523,6 +549,7 @@
       </a>
       <div class="nav-links">
         <a href="#how" class="nav-link">How It Works</a>
+        <a href="#app" class="nav-link">Inside the App</a>
         <a href="#features" class="nav-link">Features</a>
         <a href="#pricing" class="nav-link">Pricing</a>
         <a href="#faq" class="nav-link">FAQ</a>
@@ -537,6 +564,7 @@
     <div class="mobile-menu" id="mobile-menu">
       <div class="mobile-menu-inner">
         <a href="#how" class="mobile-link" onclick="closeMobile()">How It Works</a>
+        <a href="#app" class="mobile-link" onclick="closeMobile()">Inside the App</a>
         <a href="#features" class="mobile-link" onclick="closeMobile()">Features</a>
         <a href="#pricing" class="mobile-link" onclick="closeMobile()">Pricing</a>
         <a href="#faq" class="mobile-link" onclick="closeMobile()">FAQ</a>
@@ -564,7 +592,7 @@
           </a>
           <a href="#how" class="btn btn-outline">See How It Works</a>
         </div>
-        <p class="hero-note reveal">No credit card · Must be 18+ to play · Free tier always available</p>
+        <p class="hero-note reveal">Free to play · No credit card · 18+ only · Taste responsibly</p>
       </div>
       <div class="hero-phone-wrap reveal" aria-hidden="true">
         <div class="phone">
@@ -574,65 +602,9 @@
             <span>5G</span>
           </div>
           <div class="phone-content">
-            <!-- Screen 1: Scan a bottle -->
-            <div class="phone-screen active" id="ps0">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                <div class="ph-title">Scan a bottle</div>
-                <div class="ph-bowl merlot" style="width:30px;height:25px">Y</div>
-              </div>
-              <div style="background:var(--espresso-2);border-radius:16px;height:200px;position:relative;display:flex;align-items:center;justify-content:center">
-                <div style="position:absolute;top:12px;left:12px;width:18px;height:18px;border:2.5px solid var(--gold);border-radius:5px"></div>
-                <div style="position:absolute;top:13px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:var(--gold)">94% confidence</div>
-                <div style="width:46px;height:116px;border-radius:16px;background:var(--gold)"></div>
-              </div>
-              <div style="background:var(--cream-bg);border-radius:16px;margin-top:12px;overflow:hidden">
-                <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 12px">
-                  <div class="ph-bowl merlot" style="width:30px;height:16px;border-radius:0 0 15px 15px / 0 0 16px 16px"></div>
-                  <div>
-                    <div style="font-size:13px;font-weight:700;color:var(--espresso)">Penfolds Bin 389</div>
-                    <div style="font-size:10px;color:#6B5D52">Cabernet Shiraz · 2021</div>
-                  </div>
-                </div>
-                <div class="ph-btn gold" style="border-radius:999px">Confirm &amp; Play</div>
-              </div>
-              <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:10px">Not this bottle? Search manually</div>
-            </div>
-            <!-- Screen 2: Guess the notes -->
-            <div class="phone-screen" id="ps1">
-              <div class="ph-title">Penfolds Bin 389</div>
-              <div class="ph-sub">Round 3 of 5</div>
-              <div style="width:96px;height:72px;margin:14px auto 12px;background:var(--card);border-radius:4px 4px 48px 48px / 4px 4px 66px 66px;display:flex;flex-direction:column;align-items:center;justify-content:center">
-                <div style="font-size:20px;font-weight:800;color:var(--cream);line-height:1">42s</div>
-                <div style="font-size:8px;font-weight:700;color:var(--muted);letter-spacing:0.08em;margin-top:2px">LEFT</div>
-              </div>
-              <div class="ph-card me"><div class="ph-bowl merlot">Y</div><div class="ph-name">You — guessing</div><div class="ph-score">7</div></div>
-              <div class="ph-card"><div class="ph-bowl gold">S</div><div class="ph-name">Sarah</div><div class="ph-score">5</div></div>
-              <div class="ph-card"><div class="ph-bowl line">M</div><div class="ph-name">Mike</div><div class="ph-score">3</div></div>
-              <div style="font-size:10px;font-weight:700;color:var(--green);margin:8px 0">Matched: Blackcurrant (specific) +2</div>
-              <div style="display:flex;gap:6px">
-                <div style="flex:1;background:var(--card);border-radius:999px;padding:9px 12px;font-size:10px;color:var(--muted)">Enter your guess…</div>
-                <div class="ph-btn gold" style="padding:9px 14px;font-size:11px">Guess</div>
-              </div>
-              <div style="text-align:center;font-size:11px;font-weight:700;color:var(--gold);margin-top:10px">Lock in my score →</div>
-            </div>
-            <!-- Screen 3: Game over -->
-            <div class="phone-screen" id="ps2">
-              <div style="text-align:center">
-                <div style="width:54px;height:40px;margin:0 auto 8px;background:var(--card);border-radius:3px 3px 27px 27px / 3px 3px 36px 36px;display:flex;align-items:center;justify-content:center;font-size:18px">🏆</div>
-                <div class="ph-title">Game Over!</div>
-                <div class="ph-sub">Penfolds Bin 389 · 2021</div>
-              </div>
-              <div style="display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0 12px">
-                <div style="text-align:center"><div class="ph-bowl gold" style="margin:0 auto 4px">S</div><div style="width:52px;height:40px;background:#8A7D73;border-radius:8px;font-size:11px;font-weight:800;color:var(--espresso);padding-top:4px">9</div></div>
-                <div style="text-align:center"><div class="ph-bowl merlot" style="margin:0 auto 4px">Y</div><div style="width:52px;height:64px;background:var(--gold);border-radius:8px;font-size:11px;font-weight:800;color:var(--espresso);padding-top:4px">12</div></div>
-                <div style="text-align:center"><div class="ph-bowl line" style="margin:0 auto 4px">M</div><div style="width:52px;height:26px;background:#8A7D73;border-radius:8px;font-size:11px;font-weight:800;color:var(--espresso);padding-top:4px">4</div></div>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--cream);margin:6px 2px"><span>#1 You</span><span style="color:var(--gold)">12 pts</span></div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--cream);margin:6px 2px"><span>#2 Sarah</span><span style="color:var(--gold)">9 pts</span></div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--cream);margin:6px 2px 14px"><span>#3 Mike</span><span style="color:var(--gold)">4 pts</span></div>
-              <div class="ph-btn gold" style="margin-bottom:7px">Share Results</div>
-              <div class="ph-btn outline">Play Again</div>
-            </div>
+            <div class="phone-screen shot active" id="ps0"><img src="/screens/scan.webp" alt="" width="600" height="1022" /></div>
+            <div class="phone-screen shot" id="ps1"><img src="/screens/play-wheel.webp" alt="" width="600" height="1022" /></div>
+            <div class="phone-screen shot" id="ps2"><img src="/screens/results.webp" alt="" width="600" height="1022" /></div>
           </div>
           <div class="phone-dots">
             <div class="phone-dot active" id="pd0"></div>
@@ -658,7 +630,7 @@
           <div>
             <div class="step-icon">📸</div>
             <div class="step-title">Scan any bottle</div>
-            <div class="step-desc">Camera, barcode, or search. We recognise the bottle and pull its tasting notes from trusted sources.</div>
+            <div class="step-desc">Snap the label or search by name. CinCin recognises the bottle and has a set of tasting notes ready in seconds.</div>
           </div>
         </div>
         <div class="step reveal">
@@ -666,7 +638,7 @@
           <div>
             <div class="step-icon">👥</div>
             <div class="step-title">Gather the table</div>
-            <div class="step-desc">Add players, pass one phone around or play on your own devices, set the timer, and tag the game to your Cellar Club season.</div>
+            <div class="step-desc">Pass one phone around the table, or open a lobby your friends join from their own phones. Pick a taste level and tag the game to your Cellar Club.</div>
           </div>
         </div>
         <div class="step reveal">
@@ -674,7 +646,7 @@
           <div>
             <div class="step-icon">🎯</div>
             <div class="step-title">Guess the notes</div>
-            <div class="step-desc">Take turns naming what you taste. Every guess is scored on the spot. Nobody sees your answers until the reveal.</div>
+            <div class="step-desc">Name what you taste, or tap it on the flavour wheel. Every guess is scored on the spot, and a specific note beats a general one.</div>
           </div>
         </div>
         <div class="step reveal">
@@ -682,8 +654,62 @@
           <div>
             <div class="step-icon">🏆</div>
             <div class="step-title">See the reveal</div>
-            <div class="step-desc">Every note uncovered, with sources. Your Palate Profile updates itself. Share the results, or save the bottle for next time.</div>
+            <div class="step-desc">See every note you found and missed, on the leaderboard and the flavour wheel. Share the results, and your Palate Profile updates itself.</div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ INSIDE THE APP — real screenshots ═══ -->
+  <section class="section" id="app">
+    <div class="container">
+      <div class="reveal"><span class="pill">Inside the App</span></div>
+      <h2 class="section-title reveal">A closer look at <em>the table</em></h2>
+
+      <div class="tour-row reveal">
+        <div class="tour-copy">
+          <h3 class="tour-title">Find a game, or start your own</h3>
+          <p class="tour-desc">Browse open games from your clubs and public lobbies, filter by drink, and join with a tap. Or share a six-letter code, and everyone plays from their own phone.</p>
+          <p class="tour-note">Anyone can join. Hosting a multi-device or remote game needs Pro.</p>
+        </div>
+        <div class="tour-phones">
+          <figure><div class="mini-phone"><img src="/screens/find-a-game.webp" alt="Find a Game: open games listed by bottle, host and club, each with a Join button" width="600" height="1022" loading="lazy" /></div><figcaption>Find a Game</figcaption></figure>
+          <figure><div class="mini-phone"><img src="/screens/lobby.webp" alt="Game lobby showing the six-letter game code and the players who have joined" width="600" height="1022" loading="lazy" /></div><figcaption>Game lobby</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="tour-row flip reveal">
+        <div class="tour-copy">
+          <h3 class="tour-title">Guess on the flavour wheel</h3>
+          <p class="tour-desc">Tap a flavour group for a point, or a specific note for two. Prefer typing? Switch to Type. Choose how deep the wheel goes: Casual for everyday flavours, Enthusiast for more notes and faults, or Expert for every note we know.</p>
+        </div>
+        <div class="tour-phones">
+          <figure><div class="mini-phone"><img src="/screens/play-wheel.webp" alt="A round in play: claimed notes above the flavour wheel, with a 56-second timer" width="600" height="1022" loading="lazy" /></div><figcaption>Playing a round</figcaption></figure>
+          <figure><div class="mini-phone"><img src="/screens/taste-levels.webp" alt="Game setup with round timer, rounds and the Casual, Enthusiast and Expert taste levels" width="600" height="1022" loading="lazy" /></div><figcaption>Game setup</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="tour-row reveal">
+        <div class="tour-copy">
+          <span class="pill">Pro</span>
+          <h3 class="tour-title">Watch your palate sharpen</h3>
+          <p class="tour-desc">After three games, your Palate Profile tracks your accuracy over time, by drink and right across the flavour wheel. Each month, Palate Wrapped sums it up in a card made for sharing.</p>
+        </div>
+        <div class="tour-phones">
+          <figure><div class="mini-phone"><img src="/screens/palate-profile.webp" alt="Palate Profile: an accuracy trend chart and a personal flavour wheel" width="600" height="1022" loading="lazy" /></div><figcaption>Palate Profile</figcaption></figure>
+          <figure><div class="mini-phone"><img src="/screens/palate-wrapped.webp" alt="Palate Wrapped card for the month: games, accuracy and best flavour" width="600" height="1022" loading="lazy" /></div><figcaption>Palate Wrapped</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="tour-row flip reveal">
+        <div class="tour-copy">
+          <h3 class="tour-title">Run a season with your Cellar Club</h3>
+          <p class="tour-desc">Start a club, invite your group, and pick how the season runs: to a fixed end date, for a set length, or rolling. Games tagged to the club count once the admin approves them. When the season ends, the club gets awards like Sharpest Palate and Most Improved.</p>
+        </div>
+        <div class="tour-phones">
+          <figure><div class="mini-phone"><img src="/screens/club-standings.webp" alt="Cellar Club standings for the current season" width="600" height="1022" loading="lazy" /></div><figcaption>Club standings</figcaption></figure>
+          <figure><div class="mini-phone"><img src="/screens/season-awards.webp" alt="Season Complete screen listing the season's awards and final standings" width="600" height="1022" loading="lazy" /></div><figcaption>Season awards</figcaption></figure>
         </div>
       </div>
     </div>
@@ -698,33 +724,33 @@
         <div class="feature-card reveal">
           <div class="feature-icon">📸</div>
           <div class="feature-title">Bottle Scan</div>
-          <div class="feature-desc">Point your camera at any wine, beer, or spirits label. We cross-check producer data and return verified tasting notes in seconds.</div>
+          <div class="feature-desc">Point your camera at a wine, beer, or spirits label, or search by name. CinCin recognises the bottle and has tasting notes ready in seconds.</div>
         </div>
         <div class="feature-card reveal">
           <div class="feature-icon">🏆</div>
           <div class="feature-title">Cellar Club Leagues</div>
-          <div class="feature-desc">Start a club with your mates, set a season end date, and run a proper league with a table everyone can see.</div>
+          <div class="feature-desc">Start a club with your mates, choose how the season runs, and keep a league table every member can see.</div>
         </div>
         <div class="feature-card accent reveal">
           <span class="pill pro-badge">Pro</span>
           <div class="feature-icon">🧬</div>
           <div class="feature-title">Palate Profile</div>
-          <div class="feature-desc">Every guess feeds your Flavour DNA. See what you nail, what you miss, and how you're improving over time.</div>
+          <div class="feature-desc">Every guess feeds your Palate Profile. See what you nail, what you miss, and how you're improving over time.</div>
         </div>
         <div class="feature-card reveal">
           <div class="feature-icon">🎯</div>
           <div class="feature-title">Precision Scoring</div>
-          <div class="feature-desc">"Cherry" scores +1. "Rainier cherry" scores +2. Producer notes pay double. Be specific, be rewarded.</div>
+          <div class="feature-desc">"Cherry" scores +1. "Rainier cherry" scores +2. A wrong guess costs a point. Be specific, be rewarded.</div>
         </div>
         <div class="feature-card reveal">
           <div class="feature-icon">📱</div>
-          <div class="feature-title">Pass-the-Phone &amp; Multi-Device</div>
-          <div class="feature-desc">Hand one phone around the table, or everyone plays on their own. Bottles you've scanned work offline too.</div>
+          <div class="feature-title">One Phone or Everyone's</div>
+          <div class="feature-desc">Hand one phone around the table, or train solo. Pro hosts can run games where everyone plays on their own phone. One-phone games work offline with bottles you've played before.</div>
         </div>
         <div class="feature-card reveal">
           <div class="feature-icon">🛑</div>
           <div class="feature-title">Lock In Your Score</div>
-          <div class="feature-desc">Happy with your haul? Lock it in any time, and let everyone else keep hunting for notes.</div>
+          <div class="feature-desc">Happy with your haul? Lock in your score and sit out the rest while everyone else keeps hunting for notes. The host sets when you can.</div>
         </div>
       </div>
     </div>
@@ -735,40 +761,44 @@
     <div class="container">
       <div class="reveal"><span class="pill">Pricing</span></div>
       <h2 class="section-title reveal">Free to play. <em>Pro to master.</em></h2>
-      <p class="section-desc reveal">Start playing on the free tier. Go Pro when you want unlimited scans, your full Palate Profile, and every game setting.</p>
+      <p class="section-desc reveal">Start playing on the free tier. Go Pro for unlimited scans and clubs, games on everyone's phones, your Palate Profile, and every game setting.</p>
       <div class="pricing-grid">
         <!-- Free -->
         <div class="price-card reveal">
           <div class="price-tier">Free</div>
-          <div><span class="price-amount">$0</span> <span class="price-period">/forever</span></div>
+          <div><span class="price-amount">$0</span></div>
+          <div class="price-alt">No credit card needed</div>
           <div class="price-note">&nbsp;</div>
           <ul class="price-features">
-            <li><span class="price-check on">✓</span><span>Monthly bottle scans: 5</span></li>
-            <li><span class="price-check on">✓</span><span>Cellar Club memberships: 1</span></li>
-            <li><span class="price-check on">✓</span><span>Game settings: Default only</span></li>
-            <li class="off"><span class="price-check off">—</span><span>Palate Profile analytics</span></li>
-            <li class="off"><span class="price-check off">—</span><span>Game history &amp; replay</span></li>
-            <li class="off"><span class="price-check off">—</span><span>Priority scanning</span></li>
+            <li><span class="price-check on">✓</span><span>5 bottle scans a month</span></li>
+            <li><span class="price-check on">✓</span><span>1 Cellar Club membership</span></li>
+            <li><span class="price-check on">✓</span><span>Pass-the-phone and solo games</span></li>
+            <li><span class="price-check on">✓</span><span>Join anyone's game</span></li>
+            <li class="off"><span class="price-check off">—</span><span>Host multi-device and remote games</span></li>
+            <li class="off"><span class="price-check off">—</span><span>Palate Profile and Palate Wrapped</span></li>
+            <li class="off"><span class="price-check off">—</span><span>Game history</span></li>
           </ul>
           <a href="https://app.playcincin.com/auth/signup" class="btn btn-outline">Get Started Free</a>
         </div>
-        <!-- Pro -->
+        <!-- Pro: the annual total is at least as prominent as the monthly equivalent (ACL) -->
         <div class="price-card pro reveal">
           <div class="price-tier">Pro</div>
-          <div><span class="price-amount">$9.99</span> <span class="price-period">/mo</span></div>
-          <div class="price-note">Billed annually · or $12.99 monthly</div>
+          <div><span class="price-amount">$119.88</span> <span class="price-period">/year</span></div>
+          <div class="price-alt">That's $9.99/mo, or $12.99 billed monthly</div>
+          <div class="price-note">&nbsp;</div>
           <ul class="price-features">
-            <li><span class="price-check on">✓</span><span>Monthly bottle scans: Unlimited</span></li>
-            <li><span class="price-check on">✓</span><span>Cellar Club memberships: Unlimited</span></li>
-            <li><span class="price-check on">✓</span><span>Game settings: Fully custom</span></li>
-            <li><span class="price-check on">✓</span><span>Palate Profile analytics</span></li>
-            <li><span class="price-check on">✓</span><span>Game history &amp; replay</span></li>
-            <li><span class="price-check on">✓</span><span>Priority scanning</span></li>
+            <li><span class="price-check on">✓</span><span>Unlimited bottle scans</span></li>
+            <li><span class="price-check on">✓</span><span>Unlimited Cellar Clubs</span></li>
+            <li><span class="price-check on">✓</span><span>Host multi-device and remote games</span></li>
+            <li><span class="price-check on">✓</span><span>Choose the timer, when players can lock in, and a hidden scoreboard</span></li>
+            <li><span class="price-check on">✓</span><span>Palate Profile and Palate Wrapped</span></li>
+            <li><span class="price-check on">✓</span><span>Game history</span></li>
           </ul>
           <a href="https://app.playcincin.com/auth/signup" class="btn btn-primary">Start 7-Day Free Trial</a>
-          <div class="price-trial">Trial starts after your first game · Cancel anytime</div>
+          <div class="price-trial">Your first Pro subscription starts with 7 days free · Cancel anytime</div>
         </div>
       </div>
+      <p class="pricing-gst reveal">Prices in Australian dollars, including GST.</p>
     </div>
   </section>
 
@@ -778,12 +808,14 @@
       <div class="reveal"><span class="pill">FAQ</span></div>
       <h2 class="section-title reveal">Common questions</h2>
       <div class="faq-list">
-        <div class="faq-item"><button class="faq-q" aria-expanded="false">What drinks does CinCin support?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Wine, beer, and spirits — any bottle with a label. Recognition covers major international and Australian/NZ producers, and gets better as more bottles are scanned.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">What drinks does CinCin support?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Wine, beer and spirits, plus sake. Scan the label or search by name. If a bottle isn't in our catalogue yet, CinCin looks it up and adds it, so the catalogue grows as people play.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Where do the tasting notes come from?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>CinCin's AI writes a set of tasting notes for each bottle, based on its producer, style and region: the notes a bottle like it typically shows. Your table's job is to find them.</p></div></div>
         <div class="faq-item"><button class="faq-q" aria-expanded="false">Do I need to know about wine to play?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Not at all. You learn by playing — you'll start noticing notes you never picked up before. The scoring rewards having a go, and your Palate Profile shows you improving.</p></div></div>
-        <div class="faq-item"><button class="faq-q" aria-expanded="false">Can I play without internet?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Yes. Once you've scanned a bottle online, you can play with it offline. Results sync when you reconnect.</p></div></div>
-        <div class="faq-item"><button class="faq-q" aria-expanded="false">Free vs Pro — what's the difference?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Free gives you 5 scans a month, 1 Cellar Club, and default game settings. Pro unlocks unlimited scans and clubs, your full Palate Profile, custom game settings and game history.</p></div></div>
-        <div class="faq-item"><button class="faq-q" aria-expanded="false">How does scoring work?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>A correct generic guess = +1 (or +2 for producer/official notes). A specific variant = +2 (or +3 for producer notes). Wrong guess = −1. Lock in your score any time to keep what you've got.</p></div></div>
-        <div class="faq-item"><button class="faq-q" aria-expanded="false">When is the app launching?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>We're in closed beta in Australia. Public launch is coming soon — sign up to be first in line. New Zealand, the UK and the US are next.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Can I play without internet?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Yes, on one phone. Bottles you've set up a game with while online are saved on your device, so you can play them again offline. Results sync when you're back online.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Free vs Pro — what's the difference?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Free gives you 5 scans a month, 1 Cellar Club, pass-the-phone and solo games, and you can join anyone's game. Pro adds unlimited scans and clubs, hosting games on everyone's phones, your Palate Profile and Palate Wrapped, every game setting, and game history.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">How does scoring work?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>A correct flavour group ("cherry") scores 1 point, and a specific note ("Rainier cherry") scores 2. A wrong guess costs 1. Lock in your score to keep what you've got and sit out the rest of the game.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Is CinCin a drinking game?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>No, it's a tasting game. A game is one bottle shared around the table, and points come from what you can name, not how much you drink. Sip or spit, and taste responsibly. You must be 18 or over to play.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Is the app available now?<span class="faq-icon" aria-hidden="true">+</span></button><div class="faq-a"><p>Yes. CinCin is in beta in Australia, and you can sign up and start playing today.</p></div></div>
       </div>
     </div>
   </section>
@@ -815,6 +847,7 @@
           <div class="footer-col">
             <div class="footer-col-title">Product</div>
             <a href="#how">How It Works</a>
+            <a href="#app">Inside the App</a>
             <a href="#features">Features</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
@@ -828,7 +861,8 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 CinCin. All rights reserved. Must be 18+ to play.</span>
+        <span>&copy; 2026 CinCin. All rights reserved.</span>
+        <span class="footer-responsible">Taste responsibly · Sip or spit · 18+</span>
         <span>Designed &amp; built in Sydney 🇦🇺</span>
       </div>
     </div>
