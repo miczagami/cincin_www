@@ -3,3 +3,7 @@
 Thumbs.db
 .idea/
 .vscode/
+tools/screenshots/*.json
+tools/screenshots/*.txt
+tools/screenshots/shots/
+tools/screenshots/final/

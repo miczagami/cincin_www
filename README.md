@@ -11,12 +11,14 @@ cincin_www/
 ├── public/                 ← Published as the site; nothing outside it is served
 │   ├── index.html          ← The entire site (HTML + CSS + JS, zero dependencies)
 │   ├── brand/              ← Logo SVGs (stacked, horizontal, mark, wordmark; -dark = for cream backgrounds)
+│   ├── screens/            ← Real app screenshots (WebP), made by tools/screenshots/
 │   ├── favicon.svg         ← Glasses mark on espresso
 │   ├── apple-touch-icon.png
 │   ├── og-image.png        ← 1200×630 social share image
 │   ├── robots.txt          ← Search engine crawl rules
 │   ├── sitemap.xml         ← For Google/Bing indexing
 │   └── _redirects          ← Sevalla redirect rules: www.playcincin.com → playcincin.com (301)
+├── tools/screenshots/      ← Scripts that rebuild public/screens/ from the running app (not served)
 ├── docs/                   ← Agent docs
 ├── CLAUDE.md               ← Agent instructions
 ├── .gitignore
@@ -61,6 +63,8 @@ The logo files in `public/brand/` were extracted from the guideline PDF as vecto
 
 ## Customisation
 
-- **Claims**: The site shows no stats, counts, testimonials or popularity badges. Add one only if it is true and, for a quote, consented (Australian Consumer Law s18; see the ABAC copy audit, `research/abac-copy-audit.md` in `cincin_frontend`, and miczagami/cincin_www#6).
-- **Pricing**: Monthly $12.99, annual $9.99/mo — matches the PWA SubscriptionPage
+- **Claims**: Every feature claim must match what the app and API do today. Tasting notes are AI-written, so don't call them "verified" or "sourced"; barcode scanning, "priority scanning" and game "replay" aren't built. The site shows no stats, counts, testimonials or popularity badges. Add one only if it is true and, for a quote, consented (Australian Consumer Law s18; see the ABAC copy audit, `research/abac-copy-audit.md` in `cincin_frontend`, and miczagami/cincin_www#6).
+- **Pricing**: AUD incl. GST. Annual $119.88/year, shown at least as prominently as its $9.99/mo equivalent (ACL); monthly $12.99. The 7-day trial starts at checkout for a first subscription. Keep these in step with the API's `config.subscription` and the Stripe prices.
+- **Screenshots**: `public/screens/` are real app screens with invented bottles and players; see `tools/screenshots/README.md` to rebuild them when the app changes.
+- **Responsible tasting**: The footer carries "Taste responsibly · Sip or spit · 18+", the line the ABAC copy audit (J7) uses on every surface.
 - **Footer links**: `/privacy` and `/terms` pages need to be created (separate HTML files)
