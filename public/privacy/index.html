@@ -422,7 +422,9 @@
           <p>
             Google Analytics records the pages you open, actions such as scrolling, following a link to another site or
             using a form, signing up, finishing a game, and starting a Pro trial or buying Pro (with the plan and price), how you reached us, your browser and device type, and your approximate location. It
-            tells visits apart with a random identifier kept in a cookie (section 11). We use it to see what people use
+            tells visits apart with a random identifier kept in a cookie (section 11). If you start a Pro checkout, we
+            store that identifier with your subscription at Stripe, and tell Google Analytics when a trial becomes a paid
+            subscription or a subscription renews, with the plan and amount but not who you are. We use it to see what people use
             and what to improve. <span class="ph">[CONFIRM: GOOGLE'S AUTOMATIC COLLECTION OF EMAIL ADDRESSES, PHONE NUMBERS AND ADDRESSES IS SWITCHED OFF IN GOOGLE ANALYTICS]</span>
           </p>
 
@@ -587,7 +589,7 @@
                 <tr><td>Sevalla</td><td>Hosts our servers, database, app and website</td><td>Everything we store</td><td>Australia (Sydney) for our servers and database. The app and website files are delivered through Cloudflare's worldwide network.</td></tr>
                 <tr><td>Onfido (Entrust)</td><td>ID checks, only for players who must prove their age</td><td>ID document images, name, email</td><td>European Union <span class="ph">[CONFIRM COUNTRIES FOR ONFIDO'S EU REGION]</span></td></tr>
                 <tr><td>Anthropic</td><td>AI: identifies scanned bottles, assesses guesses, writes tasting notes for bottles that lack them</td><td>Label photos, guess text, bottle details</td><td>United States</td></tr>
-                <tr><td>Stripe</td><td>Payments and subscriptions</td><td>Name, email, card and billing details, subscription</td><td>United States <span class="ph">[AND AUSTRALIA? CONFIRM]</span></td></tr>
+                <tr><td>Stripe</td><td>Payments and subscriptions</td><td>Name, email, card and billing details, subscription, Google Analytics' random identifier</td><td>United States <span class="ph">[AND AUSTRALIA? CONFIRM]</span></td></tr>
                 <tr><td>Twilio SendGrid</td><td>Sends our emails</td><td>Email address, email content, opens and clicks</td><td>United States</td></tr>
                 <tr><td>Google Firebase Cloud Messaging</td><td>Delivers push notifications</td><td>Push token, notification content</td><td>United States</td></tr>
                 <tr><td>Sentry</td><td>Error reports</td><td>Random account identifier, browser and system, error details</td><td>Germany (EU). Sentry's account settings and job check-ins, which carry no player data, stay in the United States.</td></tr>
