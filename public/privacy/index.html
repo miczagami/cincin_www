@@ -2,7 +2,7 @@
 <!--
   ═══════════════════════════════════════════════════════════════════════
   DRAFT FOR LEGAL REVIEW: NOT LEGAL ADVICE, NOT READY TO PUBLISH
-  CinCin Privacy Policy, version 0.2-draft (miczagami/cincin_frontend#18)
+  CinCin Privacy Policy, version 0.3-draft (miczagami/cincin_frontend#18)
   Review ticket: miczagami/cincin_frontend#19
 
   Drafted from: research/australian-launch-legal.md, ai-providers-models.md,
@@ -10,6 +10,11 @@
   production-config-checklist.md (cincin_frontend branch claude/sharp-gauss-5tdzpq);
   decisions in cincin_frontend #11, #13, #14, #21, #22, #34; and the code of
   cincin_backend and cincin_frontend as of 3 December 2026.
+
+  0.3-draft (29 December 2026): Google Analytics, loaded through Google Tag Manager, added
+  to the site and the app. Affects the summary and sections 2, 7, 8 and 11. Written from the
+  container as published that day (one Google Analytics 4 property, Google signals off, no
+  advertising tags): check it again before publishing, and whenever a tag is added.
 
   0.2-draft (7 December 2026): age verification rewritten for cincin_backend ADR 0001
   (docs/adr/0001-self-declared-age-gate.md; backend #74, frontend #93, merged
@@ -94,6 +99,13 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
+  <!-- Google Tag Manager -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P8DHDWWF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy · CinCin</title>
   <meta name="description" content="How CinCin collects, uses, stores and shares your personal information, including age verification, AI features and where your data is processed." />
@@ -103,7 +115,7 @@
 
   <!-- Machine-readable version: the app stores the version a player accepts at sign-up -->
   <meta name="cincin:document" content="privacy-policy" />
-  <meta name="cincin:version" content="0.2-draft" />
+  <meta name="cincin:version" content="0.3-draft" />
   <meta name="cincin:effective-date" content="[EFFECTIVE DATE]" />
 
   <meta name="theme-color" content="#241C18" />
@@ -255,7 +267,7 @@
       <span class="pill">Legal</span>
       <h1>Privacy Policy</h1>
       <div class="doc-meta">
-        <span>Version <b id="doc-version" data-version="0.2-draft">0.2 (draft)</b></span>
+        <span>Version <b id="doc-version" data-version="0.3-draft">0.3 (draft)</b></span>
         <span>Effective <b id="doc-effective" data-effective-date="[EFFECTIVE DATE]"><span class="ph">[EFFECTIVE DATE]</span></b></span>
         <span>Last updated <b>7 December 2026</b></span>
       </div>
@@ -304,7 +316,7 @@
             <li>We don't keep the photos you take of bottle labels. They go to our AI provider, Anthropic, to identify the bottle, and then they're gone from our systems.</li>
             <li>Some things are decided automatically: whether the date of birth you enter lets you play, whether an ID check passes, and whether the AI counts a guess as correct. Section 6 explains them and how to ask for a review.</li>
             <li>Some of our service providers process data outside Australia, in the United States and the European Union. Section 8 names them.</li>
-            <li>We don't sell your personal information, and there are no advertising or analytics trackers on our site or app.</li>
+            <li>We don't sell your personal information, and there are no advertising trackers on our site or app. We use Google Analytics to see how they are used.</li>
             <li>You can download your data, correct it, or delete your account from Settings in the app.</li>
           </ul>
         </div>
@@ -406,13 +418,21 @@
             <li>When the app or our servers hit an error, we send an error report to Sentry. It carries a random account identifier, your browser and operating system, the page, and technical details of the error. We remove email addresses, names, IP addresses, cookies, request contents and other personal details before it is sent.</li>
           </ul>
 
+          <h3>How you use our site and app</h3>
+          <p>
+            Google Analytics records the pages you open, actions such as scrolling, following a link to another site or
+            using a form, how you reached us, your browser and device type, and your approximate location. It
+            tells visits apart with a random identifier kept in a cookie (section 11). We use it to see what people use
+            and what to improve. <span class="ph">[CONFIRM: GOOGLE'S AUTOMATIC COLLECTION OF EMAIL ADDRESSES, PHONE NUMBERS AND ADDRESSES IS SWITCHED OFF IN GOOGLE ANALYTICS]</span>
+          </p>
+
           <h3>When you contact us</h3>
           <p>Your message, your contact details and our reply.</p>
 
           <h3>What we don't collect</h3>
           <p>
             We don't collect your precise location, your contacts, or how much you drink. There are no advertising
-            or analytics trackers on playcincin.com or in the app.
+            trackers on playcincin.com or in the app.
           </p>
         </section>
 
@@ -571,6 +591,7 @@
                 <tr><td>Twilio SendGrid</td><td>Sends our emails</td><td>Email address, email content, opens and clicks</td><td>United States</td></tr>
                 <tr><td>Google Firebase Cloud Messaging</td><td>Delivers push notifications</td><td>Push token, notification content</td><td>United States</td></tr>
                 <tr><td>Sentry</td><td>Error reports</td><td>Random account identifier, browser and system, error details</td><td>Germany (EU). Sentry's account settings and job check-ins, which carry no player data, stay in the United States.</td></tr>
+                <tr><td>Google Analytics and Google Tag Manager</td><td>Show us how our site and app are used</td><td>Pages opened and actions taken, a random identifier, browser and device details, your IP address when you connect</td><td>United States <span class="lc">[LEGAL CHECK]</span> <span class="lcq">whether to name other countries Google may process it in, and whether visitors need a notice or a choice before it loads</span></td></tr>
                 <tr><td>Google Fonts</td><td>Serves the font our site and app use</td><td>Your IP address and browser details, when a page loads the font</td><td>United States <span class="lc">[LEGAL CHECK]</span> <span class="lcq">or self-host the font and drop this row</span></td></tr>
                 <tr><td><span class="ph">[MAIL PROVIDER FOR hello@playcincin.com, cincin_frontend#32]</span></td><td>Our support mailbox</td><td>Your messages</td><td><span class="ph">[COUNTRY]</span></td></tr>
               </tbody>
@@ -619,7 +640,7 @@
             Our servers and database are in Australia. Some of our providers process personal information overseas:
           </p>
           <ul>
-            <li><strong>United States:</strong> Anthropic (AI), Stripe (payments), Twilio SendGrid (email), Google Firebase (push notifications) and Google Fonts.</li>
+            <li><strong>United States:</strong> Anthropic (AI), Stripe (payments), Twilio SendGrid (email), Google Firebase (push notifications), Google Analytics (usage) and Google Fonts.</li>
             <li><strong>European Union:</strong> Onfido (ID checks, if you do one) <span class="ph">[COUNTRIES]</span>, and Sentry (error reports) in Germany.</li>
           </ul>
           <p>
@@ -672,13 +693,14 @@
         <section id="device-storage">
           <h2>11. Cookies and device storage</h2>
           <p>
-            The playcincin.com website sets no cookies and runs no analytics. The app stores some information on your
-            device so it works, and so you can play offline:
+            The playcincin.com website and the app use Google Analytics cookies. The app also stores some information on
+            your device so it works, and so you can play offline:
           </p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
               <tbody>
+                <tr><td>Google Analytics cookies, <code>_ga</code> and <code>_ga_1CKXF0V9GF</code> (site and app)</td><td>Tell visits apart, to measure how the site and app are used</td><td>Up to 2 years, or until you clear them</td></tr>
                 <tr><td>Sign-in tokens (session storage)</td><td>Keep you signed in in that tab</td><td>Until you close the tab or log out</td></tr>
                 <tr><td>Offline data (IndexedDB): recent bottles, games waiting to sync, a copy of your profile, Palate Profile and game history</td><td>Play and view your profile offline</td><td>Until replaced, synced, or the app's data is cleared</td></tr>
                 <tr><td>Cached app responses (service worker caches)</td><td>Speed and offline use</td><td>Your personal responses are cleared when you log out</td></tr>
