@@ -9,7 +9,7 @@ Completely separate from the CinCin PWA (which lives at **app.playcincin.com**).
 ```
 cincin_www/
 ├── public/                 ← Published as the site; nothing outside it is served
-│   ├── index.html          ← The entire site (HTML + CSS + JS, zero dependencies)
+│   ├── index.html          ← The entire site (HTML + CSS + JS; loads only Google Fonts and Google Tag Manager)
 │   ├── brand/              ← Logo SVGs (stacked, horizontal, mark, wordmark; -dark = for cream backgrounds)
 │   ├── screens/            ← Real app screenshots (WebP), made by tools/screenshots/
 │   ├── favicon.svg         ← Glasses mark on espresso
@@ -54,6 +54,10 @@ Before merging the move into `public/`:
 ## Links to the App
 
 All CTAs point to `https://app.playcincin.com/auth/signup` or `https://app.playcincin.com/auth/login`. Update these URLs if your PWA subdomain changes.
+
+## Analytics
+
+Every page loads Google Tag Manager container `GTM-P8DHDWWF`, which sends to Google Analytics. The app loads the same container (`cincin_frontend/src/services/analytics.js`). Put the snippet in the `<head>` of any new page. Tags are managed in Tag Manager; when one is added there, update `public/privacy/index.html` to match.
 
 ## Brand
 
